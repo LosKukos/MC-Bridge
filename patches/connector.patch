@@ -1,3 +1,25 @@
+diff --git a/src/main/java/org/sinytra/connector/locator/ConnectorModFileReader.java b/src/main/java/org/sinytra/connector/locator/ConnectorModFileReader.java
+index b0f1f79..a4ac34a 100644
+--- a/src/main/java/org/sinytra/connector/locator/ConnectorModFileReader.java
++++ b/src/main/java/org/sinytra/connector/locator/ConnectorModFileReader.java
+@@ -1,5 +1,7 @@
+ package org.sinytra.connector.locator;
+ 
++import net.neoforged.fml.loading.FMLLoader;
++import net.neoforged.api.distmarker.Dist;
+ import com.mojang.logging.LogUtils;
+ import net.fabricmc.loader.api.metadata.CustomValue;
+ import net.fabricmc.loader.impl.FabricLoaderImpl;
+@@ -101,7 +103,8 @@ public class ConnectorModFileReader implements IModFileReader {
+         boolean launchpadCompatible = Optional.ofNullable(metadata.getCustomValue(Constants.ENABLE_LAUNCHPAD))
+             .map(CustomValue::getAsBoolean)
+             .orElse(false);
+-        if (launchpadCompatible) {
++        // On dedicated servers Connector must strip client-only members, so it takes these over from Launchpad
++        if (launchpadCompatible && FMLLoader.getCurrent().getDist() != Dist.DEDICATED_SERVER) {
+             return true;
+         }
+ 
 diff --git a/src/main/java/org/sinytra/connector/locator/ConnectorTransformerEnvironment.java b/src/main/java/org/sinytra/connector/locator/ConnectorTransformerEnvironment.java
 index 3c4d004..12ca598 100644
 --- a/src/main/java/org/sinytra/connector/locator/ConnectorTransformerEnvironment.java
