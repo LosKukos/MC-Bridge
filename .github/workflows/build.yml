@@ -1,0 +1,83 @@
+name: Connector 26.3
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/build.yml", "patches/**"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH_RELEASE_TYPE: alpha   # jen kvůli čistým číslům verzí, nic se nepublikuje
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Stažení zdrojáků
+        run: |
+          git clone -b 26.3   https://github.com/BluSpring/ForgifiedFabricAPI.git ffapi
+          git clone -b 26.2.x https://github.com/Sinytra/Launchpad.git launchpad
+          git clone -b 26.2.x https://github.com/Sinytra/Connector.git connector
+
+      - name: 1) Forgified Fabric API 26.3
+        working-directory: ffapi
+        run: |
+          set -o pipefail
+          mkdir -p ~/.gradle/caches/fabric-loom/assets
+          # stejný loader, jaký čeká Launchpad a Connector
+          LOADER=$(sed -n 's/^forgified-fabric-loader = "\(.*\)"/\1/p' ../connector/gradle/libs.versions.toml)
+          sed -i "s/^versionForgifiedFabricLoader=.*/versionForgifiedFabricLoader=$LOADER/" ffapi.gradle.properties
+          ./gradlew publishToMavenLocal --stacktrace 2>&1 | tee ../1-ffapi.log
+
+      - name: Přepsání verzí na 26.3
+        run: |
+          NEO=$(grep '^versionNeoForge=' ffapi/ffapi.gradle.properties | cut -d= -f2 | tr -d '\r ')
+          FFAPI=$(ls ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api | grep '+26.3' | head -1)
+          echo "NeoForge=$NEO ffapi=$FFAPI"
+          test -n "$NEO" -a -n "$FFAPI"
+
+          sed -i -e "s/^minecraft_version=.*/minecraft_version=26.3/" \
+                 -e "s/^neo_version=.*/neo_version=$NEO/" \
+                 -e "s/^compatible_versions=.*/compatible_versions=26.3/" launchpad/gradle.properties
+          sed -i -e "/^forgified-fabric-api/s/version = \"[^\"]*\"/version = \"$FFAPI\"/" launchpad/gradle/libs.versions.toml
+
+          LP=$(grep '^launchpad_version=' launchpad/gradle.properties | cut -d= -f2 | tr -d '\r ')
+          sed -i -e "s/^minecraft = \".*/minecraft = \"26.3\"/" \
+                 -e "s/^neoforge = \".*/neoforge = \"$NEO\"/" \
+                 -e "s/^launchpad = \".*/launchpad = \"$LP+26.3\"/" \
+                 -e "s/^forgified-fabric-api = \".*/forgified-fabric-api = \"$FFAPI\"/" connector/gradle/libs.versions.toml
+          sed -i 's/\[26\.2,26\.3)/[26.3,26.4)/' connector/src/mod/resources/META-INF/neoforge.mods.toml
+
+      - name: 2) Launchpad
+        working-directory: launchpad
+        run: |
+          set -o pipefail
+          ./gradlew publishToMavenLocal --stacktrace 2>&1 | tee ../2-launchpad.log
+
+      - name: 3) Connector
+        working-directory: connector
+        run: |
+          set -o pipefail
+          ./gradlew assemble --continue --stacktrace 2>&1 | tee ../3-connector.log
+
+      - name: Logy
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logy
+          path: '*.log'
+
+      - name: Jary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jary
+          path: |
+            ffapi/build/libs/*.jar
+            launchpad/build/libs/*-full.jar
+            connector/build/libs/*-full.jar
