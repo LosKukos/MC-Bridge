@@ -1,0 +1,82 @@
+diff --git a/src/mod/java/org/sinytra/connector/mod/mixin/registries/DataPackRegistriesHooksAccessor.java b/src/mod/java/org/sinytra/connector/mod/mixin/registries/DataPackRegistriesHooksAccessor.java
+deleted file mode 100644
+index dd7e8da..0000000
+--- a/src/mod/java/org/sinytra/connector/mod/mixin/registries/DataPackRegistriesHooksAccessor.java
++++ /dev/null
+@@ -1,24 +0,0 @@
+-package org.sinytra.connector.mod.mixin.registries;
+-
+-import net.minecraft.resources.RegistryDataLoader;
+-import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Mutable;
+-import org.spongepowered.asm.mixin.gen.Accessor;
+-
+-import java.util.List;
+-
+-@Mixin(DataPackRegistriesHooks.class)
+-public interface DataPackRegistriesHooksAccessor {
+-    @Accessor("DATA_PACK_REGISTRIES")
+-    @Mutable
+-    static void set_DATA_PACK_REGISTRIES(List<RegistryDataLoader.RegistryData<?>> list) {
+-        throw new UnsupportedOperationException();
+-    }
+-
+-    @Accessor("DATA_PACK_REGISTRIES_VIEW")
+-    @Mutable
+-    static void set_DATA_PACK_REGISTRIES_VIEW(List<RegistryDataLoader.RegistryData<?>> list) {
+-        throw new UnsupportedOperationException();
+-    }
+-}
+diff --git a/src/mod/java/org/sinytra/connector/mod/mixin/registries/RegistryDataLoaderMixin.java b/src/mod/java/org/sinytra/connector/mod/mixin/registries/RegistryDataLoaderMixin.java
+deleted file mode 100644
+index 9d75ed2..0000000
+--- a/src/mod/java/org/sinytra/connector/mod/mixin/registries/RegistryDataLoaderMixin.java
++++ /dev/null
+@@ -1,29 +0,0 @@
+-package org.sinytra.connector.mod.mixin.registries;
+-
+-import net.minecraft.resources.RegistryDataLoader;
+-import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
+-import org.sinytra.connector.mod.ConnectorMod;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.util.ArrayList;
+-import java.util.Collections;
+-import java.util.List;
+-
+-@Mixin(value = RegistryDataLoader.class, priority = 9999)
+-public abstract class RegistryDataLoaderMixin {
+-
+-    // Update trackers after the value of WORLDGEN_REGISTRIES has changed 
+-    // https://github.com/quiqueck/WorldWeaver/blob/8861dbf39c85cdafbaf2caab1783d11c26d78f44/wover-core-api/src/main/java/org/betterx/wover/core/mixin/registry/RegistryDataLoaderMixin.java#L28
+-    @Inject(method = "<clinit>", at = @At("TAIL"))
+-    private static void postInitLast(CallbackInfo ci) {
+-        if (DataPackRegistriesHooks.getDataPackRegistries() != null && RegistryDataLoader.WORLDGEN_REGISTRIES.size() != DataPackRegistriesHooks.getDataPackRegistries().size()) {
+-            ConnectorMod.LOGGER.info("Detected changes in WORLDGEN_REGISTRIES, updating NeoForge references");
+-            List<RegistryDataLoader.RegistryData<?>> list = new ArrayList<>(RegistryDataLoader.WORLDGEN_REGISTRIES); 
+-            DataPackRegistriesHooksAccessor.set_DATA_PACK_REGISTRIES(list);
+-            DataPackRegistriesHooksAccessor.set_DATA_PACK_REGISTRIES_VIEW(Collections.unmodifiableList(list));
+-        }
+-    }
+-}
+diff --git a/src/mod/resources/connector.mixins.json b/src/mod/resources/connector.mixins.json
+index 810c68e..6ff82ad 100644
+--- a/src/mod/resources/connector.mixins.json
++++ b/src/mod/resources/connector.mixins.json
+@@ -9,12 +9,10 @@
+     "item.ItemStackMixin",
+     "network.BundlerInfoMixin",
+     "network.StreamCodecMixin",
+-    "registries.DataPackRegistriesHooksAccessor",
+     "registries.EntityDataSerializersMixin",
+     "registries.MappedRegistryAccessor",
+     "registries.NetworkRegistryMixin",
+     "registries.PoiTypesMixin",
+-    "registries.RegistryDataLoaderMixin",
+     "resources.FallbackResourceManagerMixin",
+     "resources.FallbackResourceManagerPackEntryAccessor",
+     "ChunkGeneratorMixin",

@@ -18,13 +18,27 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - uses: actions/checkout@v6
+        with:
+          path: self
+
       - name: Stažení zdrojáků
         run: |
           git clone -b 26.3   https://github.com/BluSpring/ForgifiedFabricAPI.git ffapi
           git clone -b 26.2.x https://github.com/Sinytra/Launchpad.git launchpad
           git clone -b 26.2.x https://github.com/Sinytra/Connector.git connector
 
+      - id: ffapi-rev
+        run: echo "sha=$(git -C ffapi rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/restore@v5
+        id: ffapi-cache
+        with:
+          path: ~/.m2/repository/org/sinytra/forgified-fabric-api
+          key: ffapi-${{ steps.ffapi-rev.outputs.sha }}
+
       - name: 1) Forgified Fabric API 26.3
+        if: steps.ffapi-cache.outputs.cache-hit != 'true'
         working-directory: ffapi
         run: |
           set -o pipefail
@@ -33,6 +47,12 @@ jobs:
           LOADER=$(sed -n 's/^forgified-fabric-loader = "\(.*\)"/\1/p' ../connector/gradle/libs.versions.toml)
           sed -i "s/^versionForgifiedFabricLoader=.*/versionForgifiedFabricLoader=$LOADER/" ffapi.gradle.properties
           ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace 2>&1 | tee ../1-ffapi.log
+
+      - uses: actions/cache/save@v5
+        if: steps.ffapi-cache.outputs.cache-hit != 'true'
+        with:
+          path: ~/.m2/repository/org/sinytra/forgified-fabric-api
+          key: ffapi-${{ steps.ffapi-rev.outputs.sha }}
 
       - name: Přepsání verzí na 26.3
         run: |
@@ -52,6 +72,11 @@ jobs:
                  -e "s/^launchpad = \".*/launchpad = \"$LP+26.3\"/" \
                  -e "s/^forgified-fabric-api = \".*/forgified-fabric-api = \"$FFAPI\"/" connector/gradle/libs.versions.toml
           sed -i 's/\[26\.2,26\.3)/[26.3,26.4)/' connector/src/mod/resources/META-INF/neoforge.mods.toml
+
+      - name: Patche pro 26.3
+        run: |
+          git -C launchpad apply ../self/patches/launchpad.patch
+          git -C connector apply ../self/patches/connector.patch
 
       - name: 2) Launchpad
         working-directory: launchpad
@@ -78,6 +103,6 @@ jobs:
         with:
           name: jary
           path: |
-            ffapi/build/libs/*.jar
+            ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api/*/*.jar
             launchpad/build/libs/*-full.jar
             connector/build/libs/*-full.jar
