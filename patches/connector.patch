@@ -112,3 +112,17 @@ index 810c68e..6ff82ad 100644
      "resources.FallbackResourceManagerMixin",
      "resources.FallbackResourceManagerPackEntryAccessor",
      "ChunkGeneratorMixin",
+diff --git a/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java b/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
+index d700764..5f95d1d 100644
+--- a/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
++++ b/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
+@@ -107,6 +107,9 @@ public class FabricMetadataTransformer implements Transformer {
+         if (depends != null) {
+             applyGlobalModAliases(depends);
+ 
++            // NeoForge ships MixinExtras as a library, not as a mod FML could resolve this dependency against
++            depends.remove("mixinextras");
++
+             if (depends.has(FAPI_MODID)) {
+                 String ver = depends.getAsJsonPrimitive(FAPI_MODID).getAsString();
+                 String stripped = stripPatchVersion(ver);
