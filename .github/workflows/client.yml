@@ -1,0 +1,68 @@
+name: Test klienta
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Connector 26.3"]
+    types: [completed]
+  push:
+    paths: [.github/workflows/client.yml]
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEO: 26.3.0.119
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+      - uses: actions/checkout@v6
+        with:
+          path: self
+          ref: main
+      - name: Instalace
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers imagemagick x11-utils > /dev/null
+          pip install -q portablemc
+          mkdir -p game/mods
+          python3 -I self/scripts/get_mods.py self/mods.txt game/mods
+          cp self/bridge/*.jar game/mods/
+          # bez uvítací obrazovky, která by čekala na kliknutí
+          printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\n' > game/options.txt
+      - name: Start klienta
+        run: |
+          export DISPLAY=:99
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX > xvfb.log 2>&1 &
+          sleep 2
+          portablemc --main-dir "$PWD/mc" --work-dir "$PWD/game" start --jvm "$JAVA_HOME/bin/java" -u Test neoforge:$NEO > client.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 120); do
+            grep -qE "Sound engine started|incompatible Fabric|Error loading mods|Crash Report|Reported exception" client.log && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 5
+          done
+          sleep 40
+          import -window root -resize 640x360 -quality 60 shot.jpg || true
+          pkill -f java || true
+          echo "=== CHYBY"
+          grep -E "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)|Sound engine started|incompatible Fabric|failing mixins|^- " client.log game/logs/latest.log | cut -c1-300 | sort -u | head -80 || true
+          echo "=== AUDIT"
+          find game/.cache -name patch_audit.txt -exec cat {} + | cut -c1-260 | head -500 || true
+          echo "=== KONEC"
+          tail -30 client.log | cut -c1-300
+          echo "=== SHOT"
+          base64 -w 2000 shot.jpg || true
+          echo "=== KONEC SHOT"
+          grep -q "Sound engine started" game/logs/latest.log && ! grep -q "incompatible Fabric" game/logs/latest.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: klient
+          path: |
+            *.log
+            shot.jpg
