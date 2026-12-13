@@ -1,0 +1,4 @@
+# Modrinth slugy Fabric modu pro test serveru (jeden na radek)
+appleskin
+no-chat-reports
+ferrite-core
