@@ -1,3 +1,38 @@
+diff --git a/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockItemTags.java b/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockItemTags.java
+index 4eba41498..7b4378837 100644
+--- a/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockItemTags.java
++++ b/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockItemTags.java
+@@ -26,6 +26,8 @@ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.ColorCollection;
+ 
++import net.fabricmc.fabric.impl.tag.convention.v2.TagRegistration;
++
+ /**
+  * See {@link net.minecraft.tags.BlockItemTags} for vanilla tags.
+  * Note that addition to some vanilla tags implies having certain functionality.
+@@ -338,7 +340,7 @@ public final class ConventionalBlockItemTags {
+ 	/**
+ 	 * Tag that holds all head based blocks such as Skeleton Skull or Player Head. (Named skulls to match minecraft:skulls item tag)
+ 	 */
+-	public static final BlockItemTagId SKULLS = register(ConventionalBlockTags.SKULLS, ItemTags.SKULLS);
++	public static final BlockItemTagId SKULLS = register(TagRegistration.BLOCK_TAG.registerC("skulls"), ItemTags.SKULLS);
+ 	public static final BlockItemTagId ROPES = register("ropes");
+ 	public static final BlockItemTagId CHAINS = register("chains");
+ 
+diff --git a/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockTags.java b/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockTags.java
+index 154cf56d9..fcb93ee9c 100644
+--- a/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockTags.java
++++ b/fabric-convention-tags-v2/src/main/java/net/fabricmc/fabric/api/tag/convention/v2/ConventionalBlockTags.java
+@@ -344,7 +344,7 @@ public final class ConventionalBlockTags {
+ 	/**
+ 	 * Tag that holds all head based blocks such as Skeleton Skull or Player Head. (Named skulls to match minecraft:skulls item tag)
+ 	 */
+-	public static final TagKey<Block> SKULLS = register("skulls");
++	public static final TagKey<Block> SKULLS = ConventionalBlockItemTags.SKULLS.block();
+ 	public static final TagKey<Block> ROPES = ConventionalBlockItemTags.ROPES.block();
+ 	public static final TagKey<Block> CHAINS = ConventionalBlockItemTags.CHAINS.block();
+ 
 diff --git a/fabric-loot-api-v3/src/main/java/net/fabricmc/fabric/impl/loot/LootTableHolderProvider.java b/fabric-loot-api-v3/src/main/java/net/fabricmc/fabric/impl/loot/LootTableHolderProvider.java
 new file mode 100644
 index 000000000..e5fa9f773
