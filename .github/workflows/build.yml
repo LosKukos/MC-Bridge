@@ -5,6 +5,9 @@ on:
   push:
     paths: [".github/workflows/build.yml", "patches/**", "mods.txt", "scripts/**"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -133,6 +136,22 @@ jobs:
           cp connector/build/libs/*-full.jar launchpad/build/libs/*-full.jar dist/ || true
           find ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
           ls -l dist
+
+      - name: Uložení jarů do bridge/
+        if: always()
+        run: |
+          [ "$(ls dist/*.jar 2>/dev/null | wc -l)" = 3 ] || { echo "Chybí jary, bridge/ se nemění"; exit 0; }
+          mkdir -p self/bridge
+          rm -f self/bridge/*.jar
+          cp dist/*.jar self/bridge/
+          cd self
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A bridge
+          git diff --cached --quiet && exit 0
+          git commit -qm "Update bridge jars [skip ci]"
+          git pull -q --rebase
+          git push -q
 
       - name: Jary
         if: always()
