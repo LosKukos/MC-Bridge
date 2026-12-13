@@ -1,3 +1,15 @@
+diff --git a/src/main/java/org/sinytra/connector/locator/ConnectorLocator.java b/src/main/java/org/sinytra/connector/locator/ConnectorLocator.java
+index 09acda5..5307637 100644
+--- a/src/main/java/org/sinytra/connector/locator/ConnectorLocator.java
++++ b/src/main/java/org/sinytra/connector/locator/ConnectorLocator.java
+@@ -90,6 +90,7 @@ public class ConnectorLocator implements IDependencyLocator {
+             // Rethrow other exceptions
+             StartupNotificationManager.addModMessage("CONNECTOR LOCATOR ERROR");
+             LOGGER.error("Connector locator error", t);
++            t.printStackTrace();
+             throw new ModLoadingException(ConnectorEarlyLoader.createGenericLoadingIssue(t, "Fabric mod discovery failed"));
+         }
+     }
 diff --git a/src/mod/java/org/sinytra/connector/mod/mixin/registries/DataPackRegistriesHooksAccessor.java b/src/mod/java/org/sinytra/connector/mod/mixin/registries/DataPackRegistriesHooksAccessor.java
 deleted file mode 100644
 index dd7e8da..0000000

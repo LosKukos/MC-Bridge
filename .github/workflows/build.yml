@@ -119,7 +119,7 @@ jobs:
           done
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
-          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -B120 -A3 "Failed to load dependencies with locator" logs/debug.log; exit 1; }
+          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -A50 "^java.lang.ExceptionInInitializerError" ../5-server.log | head -60; grep -h -A8 "^Caused by" ../5-server.log | head -60; exit 1; }
 
       - name: Logy
         if: always()
