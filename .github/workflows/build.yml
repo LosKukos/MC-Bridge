@@ -119,7 +119,7 @@ jobs:
           done
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
-          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -B2 -A40 -E "ExceptionInInitializerError$|Caused by:|Fabric mod discovery" logs/debug.log | head -150; exit 1; }
+          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -A80 "Connector locator error" logs/debug.log | head -100; grep -h "Caused by" logs/debug.log | head; exit 1; }
 
       - name: Logy
         if: always()
