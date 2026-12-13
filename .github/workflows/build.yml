@@ -121,7 +121,7 @@ jobs:
           done
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
-          grep -q 'Done (' ../5-server.log && { echo "SERVER NASTARTOVAL"; grep -iE "handson|diegesis|farmersdelight" logs/latest.log | head -20; } || { echo "=== CHYBY"; grep -hE "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)" ../5-server.log | grep -vE "BackgroundScan|Leashable|EarlyCoremod" | cut -c1-400 | uniq | head -80; echo "=== DEBUG"; set +e; for j in mods/FarmersDelight*.jar .cache/connector/FarmersDelight*.jar; do echo "$j: $(unzip -Z1 $j | grep -c ^data/) data souboru"; unzip -Z1 $j | grep -iE "fd_abandoned|pack.mcmeta|mods.toml|fabric.mod.json"; done; unzip -p mods/FarmersDelight*.jar "*fd_abandoned_mineshaft.json" | head -30; unzip -p mods/FarmersDelight*.jar pack.mcmeta; grep -iE "farmersdelight.*(pack|loot)|Missing data pack|Failed to (parse|load)|Couldn.t (parse|load)|fd_abandoned" ../5-server.log | cut -c1-300 | head -25; echo "=== KONEC LOGU"; tail -60 ../5-server.log | cut -c1-400; exit 1; }
+          grep -q 'Done (' ../5-server.log && { echo "SERVER NASTARTOVAL"; grep -iE "handson|diegesis|farmersdelight" logs/latest.log | head -20; echo "=== CHYBY PRI STARTU"; grep -E "/(ERROR|FATAL)\]|/WARN\].*(recipe|loot|tag|mixin)" logs/latest.log | cut -c1-300 | head -40 || true; } || { echo "=== CHYBY"; grep -hE "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)" ../5-server.log | grep -vE "BackgroundScan|Leashable|EarlyCoremod" | cut -c1-400 | uniq | head -80; echo "=== KONEC LOGU"; tail -60 ../5-server.log | cut -c1-400; exit 1; }
 
       - name: Logy
         if: always()
