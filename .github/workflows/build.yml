@@ -90,6 +90,37 @@ jobs:
           set -o pipefail
           ./gradlew assemble --no-configuration-cache --continue --stacktrace 2>&1 | tee ../3-connector.log
 
+      - name: 4) Test - NeoForge server s Fabric mody
+        run: |
+          set -eo pipefail
+          MAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge
+          NEO=$(curl -sf $MAVEN/maven-metadata.xml | grep -oP '<version>\K26\.3\.[^<]+' | sort -V | tail -1)
+          echo "Testuju na NeoForge $NEO"
+          curl -sfLo installer.jar $MAVEN/$NEO/neoforge-$NEO-installer.jar
+          java -jar installer.jar --installServer server > 4-install.log
+          mkdir -p server/mods
+          cp connector/build/libs/*-full.jar launchpad/build/libs/*-full.jar server/mods/
+          find ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api -name '*.jar' ! -name '*-sources.jar' -exec cp {} server/mods/ \;
+          for m in lithium appleskin; do
+            url=$(curl -sfG https://api.modrinth.com/v2/project/$m/version --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["26.3"]' | jq -r '.[0].files[0].url // empty')
+            if [ -n "$url" ]; then (cd server/mods && curl -sfLO "$url"); else echo "$m: pro 26.3 nic"; fi
+          done
+          ls server/mods
+          cd server
+          echo eula=true > eula.txt
+          mkfifo in
+          ./run.sh nogui < in > ../5-server.log 2>&1 &
+          PID=$!
+          exec 3> in
+          for i in $(seq 1 120); do
+            grep -q 'Done (' ../5-server.log && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 5
+          done
+          echo stop >&3 || true
+          timeout 60 tail --pid=$PID -f /dev/null || kill $PID
+          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { tail -80 ../5-server.log; exit 1; }
+
       - name: Logy
         if: always()
         uses: actions/upload-artifact@v7
