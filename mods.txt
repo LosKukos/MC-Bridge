@@ -1,4 +1,4 @@
-# Modrinth slugy Fabric modu pro test serveru (jeden na radek)
-appleskin
-no-chat-reports
-ferrite-core
+# Modrinth slugy modu pro test (jeden na radek), zavislosti se dotahnou samy
+handson-vanilla
+handson-delight
+farmers-delight-refabricated

@@ -1,0 +1,43 @@
+"""Stáhne mody z mods.txt i s povinnými závislostmi. Nativní NeoForge verze má přednost před Fabric."""
+import json, sys, urllib.parse, urllib.request
+from pathlib import Path
+
+MC = "26.3"
+SKIP = {"P7dR8mSH"}  # Fabric API - nahrazuje ho Forgified Fabric API
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "LosKukos/MC-Bridge"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def main(listfile, outdir):
+    out = Path(outdir)
+    queue = [l.strip() for l in Path(listfile).read_text().splitlines() if l.strip() and not l.startswith("#")]
+    done, failed = set(), []
+    while queue:
+        name = queue.pop(0)
+        project = json.loads(get(f"https://api.modrinth.com/v2/project/{name}"))
+        if project["id"] in done or project["id"] in SKIP:
+            continue
+        done.add(project["id"])
+        for loader in ("neoforge", "fabric"):
+            query = urllib.parse.urlencode({"loaders": json.dumps([loader]), "game_versions": json.dumps([MC])})
+            versions = json.loads(get(f"https://api.modrinth.com/v2/project/{project['id']}/version?{query}"))
+            if versions:
+                break
+        else:
+            failed.append(project["slug"])
+            continue
+        files = versions[0]["files"]
+        file = next((f for f in files if f["primary"]), files[0])
+        (out / file["filename"]).write_bytes(get(file["url"]))
+        print(f"{project['slug']:35} {loader:9} {file['filename']}")
+        queue += [d["project_id"] for d in versions[0]["dependencies"]
+                  if d["dependency_type"] == "required" and d["project_id"]]
+    if failed:
+        sys.exit(f"Pro {MC} neexistuje: {', '.join(failed)}")
+
+
+main(*sys.argv[1:])
