@@ -129,12 +129,17 @@ jobs:
           name: logy
           path: '*.log'
 
+      - name: Sebrání jarů
+        if: always()
+        run: |
+          mkdir -p dist
+          cp connector/build/libs/*-full.jar launchpad/build/libs/*-full.jar dist/ || true
+          find ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          ls -l dist
+
       - name: Jary
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: jary
-          path: |
-            ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api/*/*.jar
-            launchpad/build/libs/*-full.jar
-            connector/build/libs/*-full.jar
+          path: dist/*.jar
