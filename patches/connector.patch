@@ -126,16 +126,25 @@ index 810c68e..6ff82ad 100644
      "resources.FallbackResourceManagerPackEntryAccessor",
      "ChunkGeneratorMixin",
 diff --git a/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java b/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
-index d700764..5f95d1d 100644
+index d700764..8009301 100644
 --- a/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
 +++ b/transformer/src/main/java/org/sinytra/connector/transformer/transform/FabricMetadataTransformer.java
-@@ -107,6 +107,9 @@ public class FabricMetadataTransformer implements Transformer {
+@@ -107,10 +107,14 @@ public class FabricMetadataTransformer implements Transformer {
          if (depends != null) {
              applyGlobalModAliases(depends);
  
+-            if (depends.has(FAPI_MODID)) {
+-                String ver = depends.getAsJsonPrimitive(FAPI_MODID).getAsString();
+-                String stripped = stripPatchVersion(ver);
+-                depends.addProperty(FAPI_MODID, stripped);
 +            // NeoForge ships MixinExtras as a library, not as a mod FML could resolve this dependency against
 +            depends.remove("mixinextras");
 +
-             if (depends.has(FAPI_MODID)) {
-                 String ver = depends.getAsJsonPrimitive(FAPI_MODID).getAsString();
-                 String stripped = stripPatchVersion(ver);
++            // The 26.3 Forgified Fabric API port lags behind upstream, so don't enforce a minimum version
++            for (String fapiId : new String[]{FAPI_MODID, "fabric"}) {
++                if (depends.has(fapiId)) {
++                    depends.addProperty(fapiId, "*");
++                }
+             }
+         }
+ 
