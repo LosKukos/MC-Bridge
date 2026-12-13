@@ -56,7 +56,9 @@ jobs:
 
       - name: Přepsání verzí na 26.3
         run: |
-          NEO=$(grep '^versionNeoForge=' ffapi/ffapi.gradle.properties | cut -d= -f2 | tr -d '\r ')
+          MAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge
+          NEO=$(curl -sf $MAVEN/maven-metadata.xml | grep -oP '<version>\K26\.3\.[^<]+' | sort -V | tail -1)
+          echo "NEO=$NEO" >> "$GITHUB_ENV"
           FFAPI=$(ls ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api | grep '+26.3' | head -1)
           echo "NeoForge=$NEO ffapi=$FFAPI"
           test -n "$NEO" -a -n "$FFAPI"
@@ -94,7 +96,6 @@ jobs:
         run: |
           set -eo pipefail
           MAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge
-          NEO=$(curl -sf $MAVEN/maven-metadata.xml | grep -oP '<version>\K26\.3\.[^<]+' | sort -V | tail -1)
           echo "Testuju na NeoForge $NEO"
           curl -sfLo installer.jar $MAVEN/$NEO/neoforge-$NEO-installer.jar
           java -jar installer.jar --installServer server > 4-install.log
@@ -119,7 +120,7 @@ jobs:
           done
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
-          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -A50 "^java.lang.ExceptionInInitializerError" ../5-server.log | head -60; grep -h -A8 "^Caused by" ../5-server.log | head -60; exit 1; }
+          grep -q 'Done (' ../5-server.log && echo "SERVER NASTARTOVAL" || { grep -h -E -A30 "Exception|Error" ../5-server.log | grep -v BackgroundScan | head -120; exit 1; }
 
       - name: Logy
         if: always()
