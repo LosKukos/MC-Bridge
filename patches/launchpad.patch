@@ -53,3 +53,28 @@ index 0c2462b..7118a97 100644
      private void clearIdMapBeforeBake(Registry<Block> registry, CallbackInfo ci) {
          // Clear BLOCKSTATE_TO_ID_MAP
          ((ClearCallback<Block>) this).onClear(registry, false);
+diff --git a/src/main/java/org/sinytra/launchpad/impl/FabricModMetadata.java b/src/main/java/org/sinytra/launchpad/impl/FabricModMetadata.java
+index a16ad9f..3ff115c 100644
+--- a/src/main/java/org/sinytra/launchpad/impl/FabricModMetadata.java
++++ b/src/main/java/org/sinytra/launchpad/impl/FabricModMetadata.java
+@@ -5,6 +5,7 @@
+ 
+ package org.sinytra.launchpad.impl;
+ 
++import net.neoforged.fml.loading.FMLLoader;
+ import com.google.gson.*;
+ import com.mojang.logging.LogUtils;
+ import net.fabricmc.loader.api.metadata.CustomValue;
+@@ -94,6 +95,12 @@ public class FabricModMetadata {
+                 return null;
+             }
+ 
++            // Natively loaded mods don't get @Environment members stripped, which crashes dedicated servers.
++            // Leave them to Connector there, unless it has already transformed the jar.
++            if (FMLLoader.getCurrent().getDist() == Dist.DEDICATED_SERVER && !custom.has("connector:active")) {
++                return null;
++            }
++
+             // Add internal control properties
+             custom.addProperty(LaunchpadImpl.LAUNCHPAD_ACTIVE, true);
+             if (!custom.has(LaunchpadImpl.POLYFILL_FLUID_TYPES)) {
