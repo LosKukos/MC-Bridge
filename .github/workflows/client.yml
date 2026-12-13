@@ -28,7 +28,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers imagemagick x11-utils > /dev/null
-          pip install -q portablemc
+          pip install -q portablemc==5.0.6
           mkdir -p game/mods
           python3 -I self/scripts/get_mods.py self/mods.txt game/mods
           cp self/bridge/*.jar game/mods/
@@ -39,7 +39,7 @@ jobs:
           export DISPLAY=:99
           Xvfb :99 -screen 0 1280x720x24 +extension GLX > xvfb.log 2>&1 &
           sleep 2
-          portablemc --main-dir "$PWD/mc" --work-dir "$PWD/game" start --jvm "$JAVA_HOME/bin/java" -u Test neoforge:$NEO > client.log 2>&1 &
+          portablemc --main-dir "$PWD/mc" start --mc-dir "$PWD/game" --jvm "$JAVA_HOME/bin/java" -u Test neoforge::$NEO > client.log 2>&1 &
           PID=$!
           for i in $(seq 1 120); do
             grep -qE "Sound engine started|incompatible Fabric|Error loading mods|Crash Report|Reported exception" client.log && break
