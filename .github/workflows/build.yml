@@ -32,7 +32,7 @@ jobs:
           # stejný loader, jaký čeká Launchpad a Connector
           LOADER=$(sed -n 's/^forgified-fabric-loader = "\(.*\)"/\1/p' ../connector/gradle/libs.versions.toml)
           sed -i "s/^versionForgifiedFabricLoader=.*/versionForgifiedFabricLoader=$LOADER/" ffapi.gradle.properties
-          ./gradlew publishToMavenLocal --stacktrace 2>&1 | tee ../1-ffapi.log
+          ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace 2>&1 | tee ../1-ffapi.log
 
       - name: Přepsání verzí na 26.3
         run: |
@@ -57,13 +57,13 @@ jobs:
         working-directory: launchpad
         run: |
           set -o pipefail
-          ./gradlew publishToMavenLocal --stacktrace 2>&1 | tee ../2-launchpad.log
+          ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace 2>&1 | tee ../2-launchpad.log
 
       - name: 3) Connector
         working-directory: connector
         run: |
           set -o pipefail
-          ./gradlew assemble --continue --stacktrace 2>&1 | tee ../3-connector.log
+          ./gradlew assemble --no-configuration-cache --continue --stacktrace 2>&1 | tee ../3-connector.log
 
       - name: Logy
         if: always()
