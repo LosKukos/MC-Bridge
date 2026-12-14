@@ -40,7 +40,7 @@ These work with ordinary tamed cats. "Your cat" means a cat you tamed.
 | --- | --- |
 | Picnic Blanket (4) | 2 red wool, 2 white wool (checkerboard) |
 | Picnic Basket | stick, 5 planks |
-| Picnic Lantern (2) | iron nugget, 2 paper, torch, 1 more paper |
+| Picnic Lantern (2) | iron nugget, 3 paper, torch |
 | Cat Bed | 5 wool |
 | Food Bowl | 3 bricks |
 | Cardboard Box | 5 paper |
