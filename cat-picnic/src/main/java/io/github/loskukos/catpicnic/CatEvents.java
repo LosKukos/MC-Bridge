@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -38,6 +40,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class CatEvents {
     private CatEvents() {}
 
+    private static final SoundEvent PURR = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.cat.purr"));
+
     static void hearts(Cat cat, int count) {
         if (cat.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.HEART, cat.getX(), cat.getY() + 0.7, cat.getZ(), count, 0.25, 0.2, 0.25, 0.0);
@@ -45,7 +49,7 @@ public final class CatEvents {
     }
 
     static void purr(Cat cat) {
-        cat.level().playSound(null, cat.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        cat.level().playSound(null, cat.blockPosition(), PURR, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     @SubscribeEvent
@@ -124,7 +128,7 @@ public final class CatEvents {
 
     static void assignBed(Level level, BlockPos pos, Player player) {
         Optional<Cat> nearest = level.getEntitiesOfClass(Cat.class, new AABB(pos).inflate(8.0), c -> c.isTame() && c.isOwnedBy(player))
-                .stream().min(Comparator.comparingDouble(c -> c.distanceToSqr(pos.getCenter())));
+                .stream().min(Comparator.comparingDouble(c -> c.distanceToSqr(Vec3.atCenterOf(pos))));
         if (nearest.isEmpty()) {
             ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.catpicnic.bed_no_cat"));
             return;

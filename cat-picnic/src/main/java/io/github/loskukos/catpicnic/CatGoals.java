@@ -116,8 +116,14 @@ public final class CatGoals {
         }
 
         protected Optional<BlockPos> nearest(BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {
-            return BlockPos.findClosestMatch(center, radius, 3, p -> test.test(this.cat.level().getBlockState(p))
-                    && this.cat.level().getEntitiesOfClass(Cat.class, new AABB(p), c -> c != this.cat).isEmpty());
+            BlockPos best = null;
+            for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -3, -radius), center.offset(radius, 3, radius))) {
+                if ((best == null || p.distSqr(center) < best.distSqr(center)) && test.test(this.cat.level().getBlockState(p))
+                        && this.cat.level().getEntitiesOfClass(Cat.class, new AABB(p), c -> c != this.cat).isEmpty()) {
+                    best = p.immutable();
+                }
+            }
+            return Optional.ofNullable(best);
         }
     }
 
