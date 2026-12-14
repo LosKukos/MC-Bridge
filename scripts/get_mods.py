@@ -1,9 +1,9 @@
-"""Stáhne mody z mods.txt i s povinnými závislostmi. Nativní NeoForge verze má přednost před Fabric."""
+"""Downloads the mods listed in mods.txt with their required dependencies. Native NeoForge builds win over Fabric ones."""
 import json, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 MC = "26.3"
-SKIP = {"P7dR8mSH"}  # Fabric API - nahrazuje ho Forgified Fabric API
+SKIP = {"P7dR8mSH"}  # Fabric API - replaced by Forgified Fabric API
 
 
 def get(url):
@@ -37,7 +37,7 @@ def main(listfile, outdir):
         queue += [d["project_id"] for d in versions[0]["dependencies"]
                   if d["dependency_type"] == "required" and d["project_id"]]
     if failed:
-        sys.exit(f"Pro {MC} neexistuje: {', '.join(failed)}")
+        sys.exit(f"No {MC} version of: {', '.join(failed)}")
 
 
 main(*sys.argv[1:])

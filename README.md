@@ -1,92 +1,177 @@
 <div align="center">
 
-# 🌉 MC-Bridge
-
-**Fabric módy na NeoForge pro Minecraft 26.3**
+<img src="docs/banner.svg" alt="MC-Bridge: Fabric mods on NeoForge, Minecraft 26.3" width="100%">
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62B47A?style=for-the-badge)
 ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.119-F16436?style=for-the-badge)
-![Stav](https://img.shields.io/badge/stav-experimentální-yellow?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-25-007396?style=for-the-badge&logo=openjdk&logoColor=white)
+![Side](https://img.shields.io/badge/Side-client%20%2B%20server-5865F2?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-experimental-yellow?style=for-the-badge)
 
 [![Build](https://github.com/LosKukos/MC-Bridge/actions/workflows/build.yml/badge.svg)](https://github.com/LosKukos/MC-Bridge/actions/workflows/build.yml)
-[![Test klienta](https://github.com/LosKukos/MC-Bridge/actions/workflows/client.yml/badge.svg)](https://github.com/LosKukos/MC-Bridge/actions/workflows/client.yml)
+[![Client test](https://github.com/LosKukos/MC-Bridge/actions/workflows/client.yml/badge.svg)](https://github.com/LosKukos/MC-Bridge/actions/workflows/client.yml)
 
-[Instalace](#-instalace) · [Otestované módy](#-otestované-módy) · [Řešení problémů](#-řešení-problémů) · [Jak to funguje](#-jak-to-funguje)
+**[Quick start](#-quick-start)** · **[Screenshots](#-screenshots)** · **[Tested mods](#-tested-mods)** · **[Troubleshooting](#-troubleshooting)** · **[How it works](#-how-it-works)** · **[FAQ](#-faq)**
 
 </div>
 
 ---
 
-Neoficiální port [Sinytra Connectoru](https://github.com/Sinytra/Connector) na Minecraft 26.3. Funguje na klientovi i na dedicated serveru a není šitý na konkrétní módy.
+**MC-Bridge** is an unofficial port of [Sinytra Connector](https://github.com/Sinytra/Connector) to **Minecraft 26.3**. It lets you run Fabric mods on NeoForge, next to your regular NeoForge mods.
 
-## 📦 Instalace
+## ✨ Features
 
-Stejný postup platí pro **klienta i server**.
+- 🧩 **General purpose** – a translation layer, not a set of per-mod hacks
+- 🖥️ **Client and dedicated server** – both are tested on every change
+- 📦 **Three jars** – drop them into `mods/` and you are done
+- 🤖 **Automated builds** – GitHub Actions builds the jars and commits them to [`bridge/`](bridge)
+- 🎮 **In-game smoke test** – a headless client joins a server and uses modded blocks
 
-1. Nainstaluj **NeoForge 26.3.0.119**.
-2. Stáhni všechny tři soubory ze složky [`bridge/`](bridge) a dej je do `mods/`:
+## 📸 Screenshots
 
-   | Soubor | K čemu je |
-   |---|---|
-   | `connector-…-full.jar` | překládá Fabric módy pro NeoForge |
-   | `launchpad-…-full.jar` | načítá Fabric módy |
-   | `forgified-fabric-api-….jar` | náhrada za Fabric API |
+Taken automatically by the client test: Farmer's Delight Refabricated with Hands-On Delight on NeoForge.
 
-3. Do `mods/` přidej svoje módy, včetně jejich závislostí.
+| In the world | On the cutting board | Chopped |
+|:---:|:---:|:---:|
+| <img src="docs/world.jpg" alt="Modded blocks placed in the world" width="280"> | <img src="docs/board.jpg" alt="Porkchop on a cutting board with a knife" width="280"> | <img src="docs/chopped.jpg" alt="Empty cutting board after chopping" width="280"> |
+
+## 🚀 Quick start
+
+The steps are the same for the **client and the server**.
+
+**1.** Install **NeoForge 26.3.0.119**.
+
+**2.** Download all three jars from [`bridge/`](bridge) into `mods/`:
+
+| File | Purpose |
+|---|---|
+| `connector-…-full.jar` | Translates Fabric mods for NeoForge |
+| `launchpad-…-full.jar` | Loads Fabric mods |
+| `forgified-fabric-api-….jar` | Replaces Fabric API |
+
+**3.** Add your mods, including their dependencies.
+
+```
+mods/
+├── connector-…-full.jar
+├── launchpad-…-full.jar
+├── forgified-fabric-api-….jar
+├── your-fabric-mod.jar
+└── your-neoforge-mod.jar
+```
 
 > [!IMPORTANT]
-> **Fabric API neinstaluj**, už je součástí bridge.
+> **Do not install Fabric API.** The bridge already includes it.
 
 > [!TIP]
-> Když má mód i nativní NeoForge verzi, použij tu.
+> If a mod has a native NeoForge build, use that one.
 
-### Aktualizace bridge
+### Updating
 
-Nahraď všechny tři jary a smaž složku `.cache/connector` v adresáři instance (na serveru v jeho kořeni). Jinak můžou zůstat staré přeložené módy.
+Replace all three jars, then delete `.cache/connector` in your game or server directory. Otherwise previously translated mods may be reused.
 
-## ✅ Otestované módy
+## ✅ Tested mods
 
-| Mód | Verze | Loader |
-|---|---|---|
-| Farmer's Delight Refabricated | 3.6.31 | Fabric |
-| Hands-On Delight | 1.9.0 | Fabric |
-| Hands-On Vanilla | 1.4.0 | NeoForge |
-| Diegesis (závislost) | 1.0.0-beta.26 | NeoForge |
+| Mod | Version | Loader | Server | Client |
+|---|---|---|:---:|:---:|
+| Farmer's Delight Refabricated | 3.6.31 | Fabric | ✅ | ✅ |
+| Hands-On Delight | 1.9.0 | Fabric | ✅ | ✅ |
+| Hands-On Vanilla | 1.4.0 | NeoForge | ✅ | ✅ |
+| Diegesis *(dependency)* | 1.0.0-beta.26 | NeoForge | ✅ | ✅ |
 
-**Ověřeno automaticky:** start dedicated serveru, připojení klienta, položení bloků Farmer's Delight a krájení na prkénku.
+**Covered by the tests:** server startup, joining from a client, placing Farmer's Delight blocks, chopping on the cutting board.
 
-**Neověřeno:** vaření v hrnci a na pánvi, dlouhodobé hraní.
+**Not covered:** cooking in the pot or skillet, long play sessions, real GPU hardware (the test client renders in software).
 
-## ⚠️ Omezení
+## ⚠️ Known limitations
 
-- **Ne každý Fabric mód poběží.** Módy, které hodně zasahují do vnitřností hry, můžou kolidovat s úpravami NeoForge. Příklad: Fabric verze Lithium padá.
-- Fabric API odpovídá verzi **0.162.0**. Kontrola minimální verze je vypnutá, takže mód vyžadující novější API se načte, ale může spadnout.
+- **Not every Fabric mod will work.** Mods that patch deep into the game can clash with NeoForge's own patches. For example, the Fabric build of Lithium crashes.
+- The bundled Fabric API corresponds to **0.162.0**. The minimum version check is disabled, so a mod that needs a newer API will load but may crash.
 
-## 🔧 Řešení problémů
+## 🔧 Troubleshooting
 
-| Problém | Co s tím |
-|---|---|
-| `Found 1 incompatible Fabric mod` | Některé části módu nejdou napojit. Kontrolu lze vypnout v `config/connector.json` (`enableMixinSafeguard`), ale dotčené funkce nemusí fungovat. |
-| Pád po aktualizaci jarů | Smaž `.cache/connector`. |
-| Jiný pád | Pošli `logs/latest.log` nebo crash report. Podrobnosti o překladu jsou v `.cache/connector/patch_audit.txt`. |
+<details>
+<summary><b>"Found 1 incompatible Fabric mod"</b></summary>
 
-## ⚙️ Jak to funguje
+Parts of that mod cannot be hooked into NeoForge. You can turn the check off with `enableMixinSafeguard` in `config/connector.json`, but the affected features may not work. Details are in `.cache/connector/patch_audit.txt`.
+</details>
 
-Jary se sestavují v GitHub Actions z upstreamu, na který se aplikují úpravy z tohoto repa:
+<details>
+<summary><b>Crash after updating the bridge jars</b></summary>
 
-| Projekt | Zdroj | Úpravy |
+Delete `.cache/connector` and start the game again.
+</details>
+
+<details>
+<summary><b>A mod says a dependency is missing</b></summary>
+
+Dependencies are not downloaded automatically. Add them to `mods/`, preferring NeoForge builds. Fabric API is the one exception.
+</details>
+
+<details>
+<summary><b>Any other crash</b></summary>
+
+Keep `logs/latest.log` and the crash report from `crash-reports/`, and attach both when reporting it.
+</details>
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    M[Fabric mod] --> L[Launchpad<br/>loads it]
+    L --> C[Connector<br/>translates it]
+    C --> N[NeoForge 26.3]
+    F[Forgified Fabric API] --> N
+```
+
+The jars are built from upstream sources with the changes kept in this repository:
+
+| Project | Upstream | Changes |
 |---|---|---|
 | Connector | [Sinytra/Connector](https://github.com/Sinytra/Connector) `26.2.x` | [`connector.patch`](patches/connector.patch), [`PatchAdapter.java`](scripts/PatchAdapter.java) |
 | Launchpad | [Sinytra/Launchpad](https://github.com/Sinytra/Launchpad) `26.2.x` | [`launchpad.patch`](patches/launchpad.patch) |
 | Forgified Fabric API | [BluSpring/ForgifiedFabricAPI](https://github.com/BluSpring/ForgifiedFabricAPI) `26.3` | [`ffapi.patch`](patches/ffapi.patch) |
 
-| Workflow | Co dělá |
+## 🛠️ Building and testing
+
+Everything runs in GitHub Actions, so no local setup is needed.
+
+| Workflow | What it does |
 |---|---|
-| [`build.yml`](.github/workflows/build.yml) | sestaví jary, otestuje server a uloží je do `bridge/` |
-| [`client.yml`](.github/workflows/client.yml) | spustí klienta, připojí ho na server a vyzkouší bloky |
+| [`build.yml`](.github/workflows/build.yml) | Builds the jars, boots a test server, saves the jars to `bridge/` |
+| [`client.yml`](.github/workflows/client.yml) | Starts a headless client, joins a server, takes screenshots |
 
-**Test vlastních módů:** přidej jejich Modrinth slugy do [`mods.txt`](mods.txt) a pushni. Build s nimi nastartuje server a potom proběhne test klienta.
+**To test your own mods**, add their Modrinth slugs to [`mods.txt`](mods.txt) and push. The server boots with them and the client test follows. Required dependencies are pulled in automatically.
 
-## 📄 Licence
+### Repository layout
 
-Upstream projekty mají vlastní licence: Connector [MIT](https://github.com/Sinytra/Connector/blob/HEAD/LICENSE), Launchpad [GPL-3.0](https://github.com/Sinytra/Launchpad/blob/HEAD/LICENSE), Forgified Fabric API [Apache-2.0](https://github.com/BluSpring/ForgifiedFabricAPI/blob/HEAD/LICENSE). Tento port není s jejich autory nijak spojený, chyby z něj nehlas jim.
+```
+.
+├── .github/workflows/   build and client test
+├── bridge/              ready-to-use jars
+├── docs/                banner and screenshots
+├── patches/             changes applied to upstream sources
+├── scripts/             mod downloader and Adapter fix
+└── mods.txt             mods used by the tests
+```
+
+## ❓ FAQ
+
+**Is this an official Sinytra project?**
+No. Please do not report problems with this port to the upstream authors.
+
+**Does the server need the bridge too?**
+Yes. Client and server need the same bridge jars.
+
+**Does it work on other Minecraft or NeoForge versions?**
+It is built and tested only for Minecraft 26.3 with NeoForge 26.3.0.119.
+
+## 🙏 Credits
+
+- [Sinytra](https://github.com/Sinytra) for Connector, Launchpad and Forgified Fabric API
+- [BluSpring](https://github.com/BluSpring) for the 26.3 port of Forgified Fabric API
+- [FabricMC](https://github.com/FabricMC) for Fabric API
+
+## 📄 License
+
+The upstream projects keep their own licenses: Connector is [MIT](https://github.com/Sinytra/Connector/blob/HEAD/LICENSE), Launchpad is [GPL-3.0](https://github.com/Sinytra/Launchpad/blob/HEAD/LICENSE), Forgified Fabric API is [Apache-2.0](https://github.com/BluSpring/ForgifiedFabricAPI/blob/HEAD/LICENSE).

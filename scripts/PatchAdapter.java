@@ -4,8 +4,8 @@ import java.util.zip.*;
 import org.objectweb.asm.*;
 
 /**
- * Adapter (shadovaný v Connectoru) je starší než Mixin v NeoForge 26.3: jeho IMixinContext nemá isCompileTime(),
- * kontrola mixinů pak spadne a označí všechny za rozbité. Tohle metodu doplní i do zanořených jarů.
+ * The Adapter library shaded into Connector is older than the Mixin shipped by NeoForge 26.3: its IMixinContext lacks
+ * isCompileTime(), so the mixin audit crashes and reports every mixin as broken. This adds the method, nested jars included.
  */
 public class PatchAdapter {
     static final String TARGET = "org/sinytra/adapter/util/MixinBridge$ClassMixinContext.class";
@@ -14,8 +14,8 @@ public class PatchAdapter {
     public static void main(String[] args) throws IOException {
         Path jar = Path.of(args[0]);
         Files.write(jar, rewrite(Files.readAllBytes(jar)));
-        if (patched == 0) throw new IllegalStateException("Nenalezeno: " + TARGET);
-        System.out.println("Opraveno trid: " + patched);
+        if (patched == 0) throw new IllegalStateException("Not found: " + TARGET);
+        System.out.println("Classes patched: " + patched);
     }
 
     static byte[] rewrite(byte[] jar) throws IOException {

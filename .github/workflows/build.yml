@@ -1,4 +1,4 @@
-name: Connector 26.3
+name: Build
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      PUBLISH_RELEASE_TYPE: alpha   # jen kvůli čistým číslům verzí, nic se nepublikuje
+      PUBLISH_RELEASE_TYPE: alpha   # only for clean version numbers, nothing gets published
     steps:
       - uses: actions/setup-java@v5
         with:
@@ -25,7 +25,7 @@ jobs:
         with:
           path: self
 
-      - name: Stažení zdrojáků
+      - name: Fetch sources
         run: |
           git clone -b 26.3   https://github.com/BluSpring/ForgifiedFabricAPI.git ffapi
           git clone -b 26.2.x https://github.com/Sinytra/Launchpad.git launchpad
@@ -47,7 +47,7 @@ jobs:
           set -o pipefail
           git apply ../self/patches/ffapi.patch
           mkdir -p ~/.gradle/caches/fabric-loom/assets
-          # stejný loader, jaký čeká Launchpad a Connector
+          # same loader version that Launchpad and Connector expect
           LOADER=$(sed -n 's/^forgified-fabric-loader = "\(.*\)"/\1/p' ../connector/gradle/libs.versions.toml)
           sed -i "s/^versionForgifiedFabricLoader=.*/versionForgifiedFabricLoader=$LOADER/" ffapi.gradle.properties
           ./gradlew publishToMavenLocal --no-configuration-cache --stacktrace 2>&1 | tee ../1-ffapi.log
@@ -58,7 +58,7 @@ jobs:
           path: ~/.m2/repository/org/sinytra/forgified-fabric-api
           key: ffapi-${{ steps.ffapi-rev.outputs.sha }}-${{ hashFiles('self/patches/ffapi.patch') }}
 
-      - name: Přepsání verzí na 26.3
+      - name: Rewrite versions for 26.3
         run: |
           MAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge
           NEO=$(curl -sf $MAVEN/maven-metadata.xml | grep -oP '<version>\K26\.3\.[^<]+' | sort -V | tail -1)
@@ -79,7 +79,7 @@ jobs:
                  -e "s/^forgified-fabric-api = \".*/forgified-fabric-api = \"$FFAPI\"/" connector/gradle/libs.versions.toml
           sed -i 's/\[26\.2,26\.3)/[26.3,26.4)/' connector/src/mod/resources/META-INF/neoforge.mods.toml
 
-      - name: Patche pro 26.3
+      - name: Apply 26.3 patches
         run: |
           git -C launchpad apply ../self/patches/launchpad.patch
           git -C connector apply ../self/patches/connector.patch
@@ -96,16 +96,16 @@ jobs:
           set -o pipefail
           ./gradlew assemble --no-configuration-cache --continue --stacktrace 2>&1 | tee ../3-connector.log
 
-      - name: Oprava Adapteru v Connectoru
+      - name: Patch the Adapter inside Connector
         run: |
           curl -sfLo asm.jar https://repo1.maven.org/maven2/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar
           java -cp asm.jar self/scripts/PatchAdapter.java connector/build/libs/*-full.jar
 
-      - name: 4) Test - NeoForge server s Fabric mody
+      - name: 4) Test - NeoForge server with Fabric mods
         run: |
           set -eo pipefail
           MAVEN=https://maven.neoforged.net/releases/net/neoforged/neoforge
-          echo "Testuju na NeoForge $NEO"
+          echo "Testing on NeoForge $NEO"
           curl -sfLo installer.jar $MAVEN/$NEO/neoforge-$NEO-installer.jar
           java -jar installer.jar --installServer server > 4-install.log
           mkdir -p server/mods
@@ -126,16 +126,16 @@ jobs:
           done
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
-          grep -q 'Done (' ../5-server.log && { echo "SERVER NASTARTOVAL"; grep -iE "handson|diegesis|farmersdelight" logs/latest.log | head -20; echo "=== CHYBY PRI STARTU"; grep -E "/(ERROR|FATAL)\]|/WARN\].*(recipe|loot|tag|mixin)" logs/latest.log | cut -c1-300 | head -40 || true; } || { echo "=== CHYBY"; grep -hE "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)" ../5-server.log | grep -vE "BackgroundScan|Leashable|EarlyCoremod" | cut -c1-400 | uniq | head -80; echo "=== KONEC LOGU"; tail -60 ../5-server.log | cut -c1-400; exit 1; }
+          grep -q 'Done (' ../5-server.log && { echo "SERVER STARTED"; grep -iE "handson|diegesis|farmersdelight" logs/latest.log | head -20; echo "=== STARTUP ERRORS"; grep -E "/(ERROR|FATAL)\]|/WARN\].*(recipe|loot|tag|mixin)" logs/latest.log | cut -c1-300 | head -40 || true; } || { echo "=== ERRORS"; grep -hE "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)" ../5-server.log | grep -vE "BackgroundScan|Leashable|EarlyCoremod" | cut -c1-400 | uniq | head -80; echo "=== END OF LOG"; tail -60 ../5-server.log | cut -c1-400; exit 1; }
 
-      - name: Logy
+      - name: Logs
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: logy
+          name: logs
           path: '*.log'
 
-      - name: Sebrání jarů
+      - name: Collect jars
         if: always()
         run: |
           mkdir -p dist
@@ -143,10 +143,10 @@ jobs:
           find ~/.m2/repository/org/sinytra/forgified-fabric-api/forgified-fabric-api -name '*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
           ls -l dist
 
-      - name: Uložení jarů do bridge/
+      - name: Save jars to bridge/
         if: always()
         run: |
-          [ "$(ls dist/*.jar 2>/dev/null | wc -l)" = 3 ] || { echo "Chybí jary, bridge/ se nemění"; exit 0; }
+          [ "$(ls dist/*.jar 2>/dev/null | wc -l)" = 3 ] || { echo "Jars missing, leaving bridge/ unchanged"; exit 0; }
           mkdir -p self/bridge
           rm -f self/bridge/*.jar
           cp dist/*.jar self/bridge/
@@ -159,9 +159,9 @@ jobs:
           git pull -q --rebase
           git push -q
 
-      - name: Jary
+      - name: Jars
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: jary
+          name: jars
           path: dist/*.jar

@@ -1,4 +1,4 @@
-# Modrinth slugy modu pro test (jeden na radek), zavislosti se dotahnou samy
+# Modrinth slugs to test with (one per line), dependencies are pulled in automatically
 handson-vanilla
 handson-delight
 farmers-delight-refabricated

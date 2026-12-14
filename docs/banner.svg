@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="MC-Bridge: Fabric mods on NeoForge">
+  <defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#14202e"/><stop offset="1" stop-color="#2a1f3d"/></linearGradient></defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <path d="M80 232 Q600 92 1120 232" fill="none" stroke="#62b47a" stroke-width="10"/>
+  <g stroke="#62b47a" stroke-width="4" opacity=".55">
+    <path d="M210 201V240M340 179V240M470 166V240M600 162V240M730 166V240M860 179V240M990 201V240"/>
+  </g>
+  <path d="M60 240H1140" stroke="#e8e8ee" stroke-width="10" stroke-linecap="round"/>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="92" font-size="68" font-weight="800" fill="#ffffff">MC-Bridge</text>
+    <text x="600" y="128" font-size="22" fill="#b9c2d0">Fabric mods on NeoForge &#183; Minecraft 26.3</text>
+    <text x="150" y="274" font-size="22" font-weight="700" fill="#dbb88a">Fabric</text>
+    <text x="1050" y="274" font-size="22" font-weight="700" fill="#f16436">NeoForge</text>
+  </g>
+</svg>
