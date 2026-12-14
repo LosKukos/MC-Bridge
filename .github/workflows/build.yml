@@ -124,6 +124,19 @@ jobs:
             kill -0 $PID 2>/dev/null || break
             sleep 5
           done
+          # a piglin looking at an item must not take the server down (it once recursed forever)
+          if grep -q 'Done (' ../5-server.log; then
+            say() { echo "$1" >&3; sleep "${2:-2}"; }
+            say "forceload add 0 0" 8
+            say "fill -3 199 -3 3 199 3 minecraft:stone"
+            say "summon minecraft:piglin 0 200 0 {IsImmuneToZombification:1b,PersistenceRequired:1b}" 5
+            say 'summon minecraft:item 0 200 0 {Item:{id:"minecraft:gold_ingot",count:1}}' 15
+            say "execute if entity @e[type=minecraft:piglin]" 3
+            if ! kill -0 $PID 2>/dev/null || grep -q StackOverflowError ../5-server.log || ! grep -q "Test passed" ../5-server.log; then
+              echo "PIGLIN TEST FAILED"; grep -m5 -A3 -E "StackOverflowError|piglin" ../5-server.log | cut -c1-200; kill $PID 2>/dev/null; exit 1
+            fi
+            echo "PIGLIN TEST PASSED"
+          fi
           echo stop >&3 || true
           timeout 60 tail --pid=$PID -f /dev/null || kill $PID
           grep -q 'Done (' ../5-server.log && { echo "SERVER STARTED"; grep -iE "handson|diegesis|farmersdelight" logs/latest.log | head -20; echo "=== STARTUP ERRORS"; grep -E "/(ERROR|FATAL)\]|/WARN\].*(recipe|loot|tag|mixin)" logs/latest.log | cut -c1-300 | head -40 || true; } || { echo "=== ERRORS"; grep -hE "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)" ../5-server.log | grep -vE "BackgroundScan|Leashable|EarlyCoremod" | cut -c1-400 | uniq | head -80; echo "=== END OF LOG"; tail -60 ../5-server.log | cut -c1-400; exit 1; }
@@ -144,7 +157,7 @@ jobs:
           ls -l dist
 
       - name: Save jars to bridge/
-        if: always()
+        if: success()
         run: |
           [ "$(ls dist/*.jar 2>/dev/null | wc -l)" = 3 ] || { echo "Jars missing, leaving bridge/ unchanged"; exit 0; }
           mkdir -p self/bridge
