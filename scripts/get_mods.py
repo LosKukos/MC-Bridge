@@ -1,5 +1,5 @@
 """Downloads the mods listed in mods.txt with their required dependencies. Native NeoForge builds win over Fabric ones."""
-import json, os, sys, urllib.parse, urllib.request
+import json, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 MC = "26.3"
@@ -22,7 +22,7 @@ def main(listfile, outdir):
         if project["id"] in done or project["id"] in SKIP:
             continue
         done.add(project["id"])
-        for loader in os.environ.get("LOADERS", "neoforge,fabric").split(","):
+        for loader in ("neoforge", "fabric"):
             query = urllib.parse.urlencode({"loaders": json.dumps([loader]), "game_versions": json.dumps([MC])})
             versions = json.loads(get(f"https://api.modrinth.com/v2/project/{project['id']}/version?{query}"))
             if versions:
