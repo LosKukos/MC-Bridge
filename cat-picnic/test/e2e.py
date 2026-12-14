@@ -292,6 +292,8 @@ try:
     check("cat keeps its accessories", "hat_straw" in cat_data('"neoforge:attachments"'))
     shot("respawn")
     cmd("tp @e[type=cat] 3.5 -60 -2.5")
+    # a cat that has just woken up sits and waits; tell it to get up
+    cmd("data merge entity @e[type=cat,limit=1] {Sitting:0b}")
     cmd("time set night", 20)
     x, y, z = cat_pos()
     check("cat walks to its bed at night", abs(x - 3.5) < 0.6 and abs(z - 3.5) < 0.6, f"cat at {x} {y} {z}")
@@ -311,12 +313,18 @@ try:
     # ---- yarn, box, tree
     cmd("fill -8 -60 -8 8 -56 8 minecraft:air", 2)
     cmd("data merge entity @e[type=cat,limit=1] {Sitting:0b}")
-    cmd("tp @e[type=cat] 0.5 -60 4.5")
+    # keep the cat behind the player while clicking, or the click lands on the cat
     stand(0.5, -0.5, 0, 25)
     held("catpicnic:yarn_ball")
+    cmd("tp @e[type=cat] 0.5 -60 -5.5")
     right_click()
     held("minecraft:air")
-    time.sleep(6)
+    played = False
+    for _ in range(8):
+        time.sleep(1)
+        out = cmd('execute at @e[type=cat,limit=1] if entity @e[type=item,distance=..1.8]', 0.3)
+        played = played or "Test passed" in out.splitlines()[-1]
+    check("cat plays with the yarn", played)
     yarn = cmd('execute if entity @e[type=item,nbt={Item:{id:"catpicnic:yarn_ball"}}]')
     check("thrown yarn lands as an item", "Test passed" in yarn, yarn)
     shot("yarn")
