@@ -92,8 +92,9 @@ def right_click(sneak=False):
 
 
 def windows():
-    out = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True, text=True).stdout
-    return set(out.split())
+    out = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout
+    print("INFO tree", [l.strip()[:90] for l in out.splitlines() if "x" in l and "0x" in l][:12])
+    return {l.split()[0] for l in out.splitlines() if " 854x480+" in l}
 
 
 def client(name):
