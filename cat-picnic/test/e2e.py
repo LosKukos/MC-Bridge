@@ -231,7 +231,7 @@ try:
     # ---- basket
     cmd("item replace block -1 -60 2 container.0 with minecraft:bread 3")
     cmd("item replace block -1 -60 2 container.1 with minecraft:apple 5")
-    stand(-0.5, 0.4, 0, 45)
+    stand(-0.5, 0.4, 0, 35)
     held("minecraft:air")
     right_click()
     time.sleep(2)
@@ -245,7 +245,8 @@ try:
     # nobody gets hungry on peaceful
     cmd("difficulty easy")
     cmd("effect give Test minecraft:hunger 8 255", 10)
-    stand(-0.5, 0.4, 0, 45)
+    # sneaking lowers the eyes, so aim a little higher
+    stand(-0.5, 0.4, 0, 27)
     held("minecraft:air")
     right_click(sneak=True)
     contents = cmd("data get block -1 -60 2 Items")
