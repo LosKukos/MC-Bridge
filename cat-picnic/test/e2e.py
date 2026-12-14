@@ -219,6 +219,9 @@ try:
     lit = cmd("execute if block 2 -60 2 catpicnic:picnic_lantern[lit=true]")
     check("lantern lights up at night", "Test passed" in lit, lit)
     shot("night")
+    time.sleep(10)
+    memory = cat_data('"neoforge:attachments"')
+    check("cat brings a flower during the picnic", "gifts: 1" in memory, memory)
     xdo("key", "F5", pause=1)
     cmd("time set day")
     cmd("ride Test dismount")
@@ -235,6 +238,17 @@ try:
     shot("basket")
     # removing the block closes its screen without risking the pause menu
     cmd("setblock -1 -60 2 minecraft:air", 2)
+    cmd("setblock -1 -60 2 catpicnic:picnic_basket")
+    cmd("item replace block -1 -60 2 container.0 with minecraft:bread 3")
+    cmd("kill @e[type=item]")
+    cmd("gamemode survival Test")
+    cmd("effect give Test minecraft:hunger 5 255", 7)
+    stand(-0.5, 0.4, 0, 45)
+    held("minecraft:air")
+    right_click(sneak=True)
+    contents = cmd("data get block -1 -60 2 Items")
+    check("sneaking eats from the basket", "count: 2" in contents, contents)
+    cmd("gamemode creative Test")
 
     # ---- food bowl
     cmd("fill -8 -60 -8 8 -56 8 minecraft:air", 2)
@@ -349,6 +363,8 @@ try:
     right_click()
     time.sleep(2)
     shot("diary")
+    book = cmd("data get entity Test SelectedItem")
+    check("diary has a page about the cat", "Micka" in book and "diary.catpicnic.pets" in book, book)
 
     check("both clients still connected", "lost connection" not in log())
 except Exception as error:  # still report what was collected
