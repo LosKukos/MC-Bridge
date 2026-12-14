@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "G G",
+    "GGG"
+  ],
+  "result": {
+    "id": "catpicnic:hat_crown",
+    "count": 1
+  }
+}

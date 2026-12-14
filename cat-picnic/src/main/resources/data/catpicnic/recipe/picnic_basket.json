@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:stick",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " S ",
+    "P P",
+    "PPP"
+  ],
+  "result": {
+    "id": "catpicnic:picnic_basket",
+    "count": 1
+  }
+}

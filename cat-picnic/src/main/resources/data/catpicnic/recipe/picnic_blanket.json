@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool"
+  },
+  "pattern": [
+    "RW",
+    "WR"
+  ],
+  "result": {
+    "id": "catpicnic:picnic_blanket",
+    "count": 4
+  }
+}

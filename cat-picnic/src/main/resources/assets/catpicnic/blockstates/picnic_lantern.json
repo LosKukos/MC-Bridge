@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "catpicnic:block/picnic_lantern"
+    },
+    "lit=true": {
+      "model": "catpicnic:block/picnic_lantern_lit"
+    }
+  }
+}

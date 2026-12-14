@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "W W",
+    "WWW"
+  ],
+  "result": {
+    "id": "catpicnic:cat_bed",
+    "count": 1
+  }
+}

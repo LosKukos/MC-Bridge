@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "#minecraft:wool",
+    "I": "minecraft:stick",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "WWW",
+    " I ",
+    "PIP"
+  ],
+  "result": {
+    "id": "catpicnic:cat_tree",
+    "count": 1
+  }
+}

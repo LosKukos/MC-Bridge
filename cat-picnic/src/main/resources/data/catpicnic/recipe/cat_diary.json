@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:book",
+    "F": "minecraft:cod"
+  },
+  "pattern": [
+    "BF"
+  ],
+  "result": {
+    "id": "catpicnic:cat_diary",
+    "count": 1
+  }
+}

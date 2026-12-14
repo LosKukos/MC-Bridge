@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "catpicnic:block/food_bowl"
+    },
+    "full=true": {
+      "model": "catpicnic:block/food_bowl_full"
+    }
+  }
+}

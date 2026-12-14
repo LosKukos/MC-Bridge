@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:string",
+    "I": "minecraft:stick",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "SIS",
+    "SIS",
+    "PPP"
+  ],
+  "result": {
+    "id": "catpicnic:scratching_post",
+    "count": 1
+  }
+}

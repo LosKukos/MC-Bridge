@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:gold_nugget",
+    "N": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    " S ",
+    "GNG"
+  ],
+  "result": {
+    "id": "catpicnic:cat_bell",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "minecraft:red_wool",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "WSW"
+  ],
+  "result": {
+    "id": "catpicnic:bow_red",
+    "count": 1
+  }
+}
