@@ -3,9 +3,11 @@ package io.github.loskukos.catpicnic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -17,6 +19,8 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -84,17 +89,61 @@ public final class PicnicBlocks {
                     for (int i = 0; i < basket.getContainerSize(); i++) {
                         ItemStack stack = basket.getItem(i);
                         FoodProperties food = stack.get(DataComponents.FOOD);
-                        if (food != null && player.canEat(food.canAlwaysEat())) {
-                            player.getFoodData().eat(food);
-                            stack.shrink(1);
-                            basket.setChanged();
-                            level.playSound(null, pos, SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                        if (food != null && player.canEat(food.canAlwaysEat()) && player instanceof ServerPlayer eater) {
+                            eat(eater, basket, i);
                             break;
                         }
                     }
                 }
             }
             return InteractionResult.SUCCESS;
+        }
+    }
+
+    /** Takes one piece out of the basket and feeds it to the player, with all the effects the food has. */
+    private static void eat(ServerPlayer player, BasketEntity basket, int slot) {
+        ServerLevel level = player.level();
+        ItemStack food = basket.getItem(slot).split(1);
+        ItemStack kind = food.copy();
+        crumbs(level, player, basket.getBlockPos(), kind);
+        ItemStack rest = food.finishUsingItem(level, player);
+        // bowls and bottles go back into the basket
+        if (!rest.isEmpty() && !ItemStack.isSameItem(rest, kind)) giveBack(player, basket, rest);
+        basket.setChanged();
+    }
+
+    private static void crumbs(ServerLevel level, ServerPlayer player, BlockPos basket, ItemStack food) {
+        ItemParticleOption crumb = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(food));
+        Vec3 look = player.getLookAngle();
+        level.sendParticles(crumb, player.getX() + look.x * 0.35, player.getEyeY() - 0.25, player.getZ() + look.z * 0.35,
+                12, 0.08, 0.06, 0.08, 0.04);
+        level.sendParticles(crumb, basket.getX() + 0.5, basket.getY() + 0.7, basket.getZ() + 0.5, 6, 0.15, 0.05, 0.15, 0.03);
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    private static void giveBack(ServerPlayer player, BasketEntity basket, ItemStack rest) {
+        for (int i = 0; i < basket.getContainerSize(); i++) {
+            if (basket.getItem(i).isEmpty()) {
+                basket.setItem(i, rest);
+                return;
+            }
+        }
+        if (!player.getInventory().add(rest)) player.drop(rest, false);
+    }
+
+    /** A hungry player sitting at the picnic takes a bite from a basket within reach. */
+    static void picnicMeal(ServerPlayer player, BlockPos seat) {
+        if (!player.getFoodData().needsFood()) return;
+        for (BlockPos pos : BlockPos.betweenClosed(seat.offset(-2, -1, -2), seat.offset(2, 1, 2))) {
+            if (!(player.level().getBlockEntity(pos) instanceof BasketEntity basket)) continue;
+            for (int i = 0; i < basket.getContainerSize(); i++) {
+                ItemStack stack = basket.getItem(i);
+                // chorus fruit would teleport you off the blanket
+                if (stack.get(DataComponents.FOOD) != null && !stack.is(Items.CHORUS_FRUIT)) {
+                    eat(player, basket, i);
+                    return;
+                }
+            }
         }
     }
 

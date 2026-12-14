@@ -28,13 +28,22 @@ def offline_uuid(name):
 
 OWNER = "[I;%d,%d,%d,%d]" % struct.unpack(">4i", offline_uuid("Test").bytes)
 
+# ---- PatPat, to check that its pats are picked up
+extra = ROOT / "extra"
+extra.mkdir(exist_ok=True)
+(ROOT / "extra.txt").write_text("patpat\n")
+subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parents[2] / "scripts" / "get_mods.py"),
+                str(ROOT / "extra.txt"), str(extra)], check=True)
+EXTRA = list(extra.glob("*.jar"))
+
 # ---- server
 subprocess.run(["curl", "-sfLo", "installer.jar",
                 f"https://maven.neoforged.net/releases/net/neoforged/neoforge/{NEO}/neoforge-{NEO}-installer.jar"], check=True)
 subprocess.run(["java", "-jar", "installer.jar", "--installServer", "server"], check=True, stdout=subprocess.DEVNULL)
 server_dir = ROOT / "server"
 (server_dir / "mods").mkdir(exist_ok=True)
-shutil.copy(JAR, server_dir / "mods")
+for jar in [JAR, *EXTRA]:
+    shutil.copy(jar, server_dir / "mods")
 (server_dir / "server.properties").write_text(
     "online-mode=false\nwhite-list=false\nlevel-type=minecraft\\:flat\ngamemode=creative\nspawn-protection=0\n"
     "difficulty=peaceful\nallow-flight=true\nview-distance=6\n")
@@ -100,7 +109,8 @@ def windows():
 def client(name):
     game = ROOT / f"game-{name}"
     (game / "mods").mkdir(parents=True, exist_ok=True)
-    shutil.copy(JAR, game / "mods")
+    for jar in [JAR, *EXTRA]:
+        shutil.copy(jar, game / "mods")
     (game / "options.txt").write_text("onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\n"
                                       "renderDistance:6\nmaxFps:30\ntutorialStep:none\n")
     return subprocess.Popen(["portablemc", "--main-dir", str(ROOT / "mc"), "start", "--mc-dir", str(game), "--jvm",
@@ -209,7 +219,21 @@ try:
     effects = cmd("data get entity Test active_effects")
     check("regeneration when sitting together", "regeneration" in effects, effects)
     check("resistance when sitting together", "resistance" in effects, effects)
-    time.sleep(15)
+
+    # a hungry player eats from the basket on their own
+    cmd("item replace block -1 -60 2 container.0 with minecraft:golden_apple 3")
+    cmd("gamemode survival Test")
+    cmd("difficulty easy")
+    cmd("effect give Test minecraft:hunger 8 255", 9)
+    cmd("effect clear Test minecraft:hunger", 7)
+    shot("meal")
+    time.sleep(8)
+    contents = cmd("data get block -1 -60 2 Items")
+    check("food disappears from the basket", "golden_apple" not in contents or "count: 3" not in contents, contents)
+    eaten = cmd("data get entity Test active_effects")
+    check("the food gives its bonuses", "absorption" in eaten, eaten)
+    cmd("gamemode creative Test")
+    cmd("difficulty peaceful")
     x, y, z = cat_pos()
     check("cat joins the picnic", 0 <= x <= 2 and 1 <= z <= 3, f"cat at {x} {y} {z}")
     xdo("key", "F5", pause=1)
@@ -277,8 +301,11 @@ try:
     stand(0.5, 0.9, 0, 40)
     held("minecraft:air")
     right_click(sneak=True)
+    time.sleep(2)
     memory = cat_data('"neoforge:attachments"')
-    check("petting is counted", "pets: 1" in memory, memory)
+    check("a PatPat pat is counted as petting", "pets: 1" in memory, memory)
+    sitting = cat_data("Sitting")
+    check("patting does not make the cat stand up", "1b" in sitting, sitting)
     held("catpicnic:hat_straw")
     right_click()
     held("catpicnic:bow_pink")
@@ -369,6 +396,10 @@ try:
     shot("diary")
     book = cmd("data get entity Test SelectedItem")
     check("diary has a page about the cat", "Micka" in book and "diary.catpicnic.pets" in book, book)
+
+    for recipe in ("food_bowl", "yarn_ball"):
+        out = cmd(f"recipe give Test catpicnic:{recipe}", 0.6)
+        check(f"recipe {recipe} is loaded", "Unlocked" in out, out)
 
     check("both clients still connected", "lost connection" not in log())
 except Exception as error:  # still report what was collected

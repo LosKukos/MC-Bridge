@@ -2,8 +2,10 @@ package io.github.loskukos.catpicnic;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -29,6 +31,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -72,7 +75,7 @@ public final class CatEvents {
         CatCalls.tick(event.getServer());
     }
 
-    /** Two players sitting on blankets next to each other get regeneration and resistance. */
+    /** Two players sitting on blankets next to each other get regeneration and resistance, and eat from the basket. */
     @SubscribeEvent
     static void playerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0
@@ -93,6 +96,11 @@ public final class CatEvents {
         if (seat.together % 3 == 0) {
             level.sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.8, player.getZ(), 1, 0.3, 0.2, 0.3, 0.0);
         }
+        if (level.isDarkOutside()) {
+            level.sendParticles(ParticleTypes.FIREFLY, seat.getX(), seat.getY() + 1.2, seat.getZ(), 3, 2.0, 0.6, 2.0, 0.0);
+        }
+        // the first bite after a few seconds, then one every 15 seconds
+        if (seat.together % 15 == 5) PicnicBlocks.picnicMeal(player, seat.blockPosition());
     }
 
     /** A cat with a bed does not die, it wakes up in its bed instead. */
@@ -158,7 +166,8 @@ public final class CatEvents {
         boolean bow = ours && CatPicnic.BOWS.contains(id.getPath());
         boolean hat = ours && CatPicnic.HATS.contains(id.getPath());
         CatData.Accessories worn = cat.getData(CatData.ACCESSORIES);
-        boolean pet = stack.isEmpty() && player.isShiftKeyDown();
+        // PatPat uses the same gesture, its pats are picked up by PatPatMixin instead
+        boolean pet = stack.isEmpty() && player.isShiftKeyDown() && !ModList.get().isLoaded("patpat");
         boolean undress = stack.is(Items.SHEARS) && !worn.equals(CatData.Accessories.NONE);
         if (!pet && !bow && !hat && !undress) return;
 
@@ -166,9 +175,7 @@ public final class CatEvents {
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (cat.level().isClientSide()) return;
         if (pet) {
-            purr(cat);
-            hearts(cat, 3);
-            cat.setData(CatData.MEMORY, cat.getData(CatData.MEMORY).petted());
+            pet(cat);
         } else if (undress) {
             drop(cat, worn.bow());
             drop(cat, worn.hat());
@@ -182,6 +189,20 @@ public final class CatEvents {
             stack.consume(1, player);
             hearts(cat, 2);
         }
+        CatCalls.remember(cat);
+    }
+
+    private static final Map<Cat, Long> LAST_PET = new WeakHashMap<>();
+
+    /** Holding the button repeats pats, so they count once a second. */
+    public static void pet(Cat cat) {
+        long now = cat.level().getGameTime();
+        Long last = LAST_PET.get(cat);
+        if (last != null && now - last < 20) return;
+        LAST_PET.put(cat, now);
+        purr(cat);
+        hearts(cat, 3);
+        cat.setData(CatData.MEMORY, cat.getData(CatData.MEMORY).petted());
         CatCalls.remember(cat);
     }
 

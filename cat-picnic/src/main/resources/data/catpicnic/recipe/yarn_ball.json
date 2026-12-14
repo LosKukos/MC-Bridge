@@ -1,11 +1,12 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "S": "minecraft:string"
+    "S": "minecraft:string",
+    "D": "minecraft:pink_dye"
   },
   "pattern": [
     "SS",
-    "SS"
+    "SD"
   ],
   "result": {
     "id": "catpicnic:yarn_ball",

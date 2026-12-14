@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "package": "io.github.loskukos.catpicnic.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PatPatMixin"],
+  "injectors": {"defaultRequire": 0}
+}

@@ -1,10 +1,11 @@
 {
   "type": "minecraft:crafting_shaped",
   "key": {
-    "B": "minecraft:brick"
+    "B": "minecraft:brick",
+    "F": "minecraft:cod"
   },
   "pattern": [
-    "B B",
+    "BFB",
     " B "
   ],
   "result": {
