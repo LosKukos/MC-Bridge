@@ -18,10 +18,11 @@ jobs:
           chmod +x gradlew
           ./gradlew createMinecraftArtifacts compileJava --no-configuration-cache -q
           mkdir /tmp/src /tmp/out
-          find . $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -iE "minecraft|neoforge|merged|sources" | grep -v transforms | head -40
-          SOURCES=$(find . $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -iE "(minecraft|neoforge).*sources|sources.*(minecraft|neoforge)" | xargs -r ls -S | head -1)
-          echo "SOURCES=$SOURCES"
-          unzip -q "$SOURCES" -d /tmp/src
+          # collect every jar carrying game or NeoForge .java sources
+          find build $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -E "neoformruntime|moddev|neoforge" | while read -r j; do
+            unzip -Z1 "$j" 2>/dev/null | grep -qE "^net/(minecraft|neoforged)/.*\.java$" && { echo "SOURCES=$j"; unzip -qn "$j" 'net/*.java' -d /tmp/src || true; }
+          done
+          echo "cat: $(find /tmp/src -name Cat.java | head -1)"
           (cd /tmp/src && while read -r p; do for f in $p; do [ -f "$f" ] && cp --parents "$f" /tmp/out/ || true; done; done) < api.txt
           RES=$(find . $HOME/.gradle $HOME/.cache -name '*.jar' ! -name '*sources*' 2>/dev/null | grep -iE 'minecraft|neoforge' | xargs -I{} sh -c 'unzip -l {} | grep -q "data/minecraft/recipe/bread.json" && echo {}' | head -1)
           [ -n "$RES" ] && unzip -q "$RES" data/minecraft/recipe/bread.json data/minecraft/recipe/cake.json data/minecraft/recipe/white_carpet.json data/minecraft/loot_table/blocks/cake.json data/minecraft/loot_table/blocks/lantern.json 'assets/minecraft/items/bread.json' 'assets/minecraft/items/lantern.json' -d /tmp/out || true
