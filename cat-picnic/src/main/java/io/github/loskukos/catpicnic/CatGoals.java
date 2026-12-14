@@ -92,7 +92,13 @@ public final class CatGoals {
             double reach = this.height() > 0.5 || !this.standsOnTarget() ? 2.6 : 0.8;
             if (this.arrivedFor == 0 && flat > reach) {
                 this.walkingFor++;
-                if (this.walkingFor % 5 == 1) this.cat.getNavigation().moveTo(spot.x, this.target.getY(), spot.z, 1.0);
+                if (flat <= 3.0) {
+                    // paths end one block short of their target, the last step is walked directly
+                    this.cat.getNavigation().stop();
+                    this.cat.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, 1.0);
+                } else if (this.walkingFor % 5 == 1) {
+                    this.cat.getNavigation().moveTo(spot.x, this.target.getY(), spot.z, 1.0);
+                }
                 return;
             }
             if (this.arrivedFor == 0) {
@@ -188,9 +194,6 @@ public final class CatGoals {
         @Override
         protected Optional<BlockPos> search() {
             Player owner = this.sittingOwner();
-            var o = this.cat.getOwner();
-            System.out.println("PICNICDBG cat=" + this.cat.position() + " sit=" + this.cat.isOrderedToSit() + " owner=" + o
-                    + " vehicle=" + (o == null ? null : o.getVehicle()) + " ownerBlock=" + (o == null ? null : o.blockPosition()));
             if (owner == null) return Optional.empty();
             // the closest blanket is usually the one the owner sits on, so occupied ones are skipped while searching
             return this.nearest(owner.blockPosition().above(), 3, s -> s.is(CatPicnic.BLANKET.get()),

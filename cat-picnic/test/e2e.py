@@ -209,11 +209,7 @@ try:
     effects = cmd("data get entity Test active_effects")
     check("regeneration when sitting together", "regeneration" in effects, effects)
     check("resistance when sitting together", "resistance" in effects, effects)
-    for _ in range(5):
-        time.sleep(5)
-        print("INFO cat", cat_pos())
-    for line in [l for l in log_path.read_text().splitlines() if "PICNICDBG" in l][-12:]:
-        print("INFO", line)
+    time.sleep(15)
     x, y, z = cat_pos()
     check("cat joins the picnic", 0 <= x <= 2 and 1 <= z <= 3, f"cat at {x} {y} {z}")
     xdo("key", "F5", pause=1)
@@ -295,6 +291,11 @@ try:
     check("cat wakes up in its bed", abs(x - 3.5) < 1 and abs(z - 3.5) < 1, f"cat at {x} {y} {z}")
     check("cat keeps its accessories", "hat_straw" in cat_data('"neoforge:attachments"'))
     shot("respawn")
+    cmd("tp @e[type=cat] 3.5 -60 -2.5")
+    cmd("time set night", 20)
+    x, y, z = cat_pos()
+    check("cat walks to its bed at night", abs(x - 3.5) < 0.6 and abs(z - 3.5) < 0.6, f"cat at {x} {y} {z}")
+    cmd("time set day")
 
     # ---- bell, also for a cat in unloaded chunks
     cmd("tp @e[type=cat] 900 -60 900", 8)
@@ -325,9 +326,13 @@ try:
     cmd("setblock 0 -60 5 catpicnic:scratching_post")
     cmd("tp @e[type=cat] 1.5 -60 3.5")
     stand(0.5, -1.0, 0, 30)
-    time.sleep(45)
-    x, y, z = cat_pos()
-    print(f"INFO cat after 45 s among furniture: {x} {y} {z}")
+    used = []
+    for _ in range(20):
+        time.sleep(3)
+        x, y, z = cat_pos()
+        if any(abs(x - fx) < 0.6 and abs(z - fz) < 0.6 for fx, fz in ((2.5, 3.5), (-1.5, 3.5))):
+            used.append((x, y, z))
+    check("cat uses the box or the cat tree", bool(used), f"last seen at {x} {y} {z}")
     shot("furniture")
 
     # ---- diary
