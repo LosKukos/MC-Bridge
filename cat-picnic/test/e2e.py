@@ -209,7 +209,11 @@ try:
     effects = cmd("data get entity Test active_effects")
     check("regeneration when sitting together", "regeneration" in effects, effects)
     check("resistance when sitting together", "resistance" in effects, effects)
-    time.sleep(25)
+    for _ in range(5):
+        time.sleep(5)
+        print("INFO cat", cat_pos())
+    for line in [l for l in log_path.read_text().splitlines() if "PICNICDBG" in l][-12:]:
+        print("INFO", line)
     x, y, z = cat_pos()
     check("cat joins the picnic", 0 <= x <= 2 and 1 <= z <= 3, f"cat at {x} {y} {z}")
     xdo("key", "F5", pause=1)

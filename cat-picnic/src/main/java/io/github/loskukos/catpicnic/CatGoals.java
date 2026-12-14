@@ -188,6 +188,9 @@ public final class CatGoals {
         @Override
         protected Optional<BlockPos> search() {
             Player owner = this.sittingOwner();
+            var o = this.cat.getOwner();
+            System.out.println("PICNICDBG cat=" + this.cat.position() + " sit=" + this.cat.isOrderedToSit() + " owner=" + o
+                    + " vehicle=" + (o == null ? null : o.getVehicle()) + " ownerBlock=" + (o == null ? null : o.blockPosition()));
             if (owner == null) return Optional.empty();
             // the closest blanket is usually the one the owner sits on, so occupied ones are skipped while searching
             return this.nearest(owner.blockPosition().above(), 3, s -> s.is(CatPicnic.BLANKET.get()),
