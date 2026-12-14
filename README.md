@@ -149,6 +149,7 @@ Everything runs in GitHub Actions, so no local setup is needed.
 .
 ├── .github/workflows/   build and client test
 ├── bridge/              ready-to-use jars
+├── cat-picnic/          Cat Picnic, a separate native NeoForge mod (no bridge needed)
 ├── docs/                banner and screenshots
 ├── patches/             changes applied to upstream sources
 ├── scripts/             mod downloader and Adapter fix
