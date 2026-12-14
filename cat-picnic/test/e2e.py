@@ -242,13 +242,16 @@ try:
     cmd("item replace block -1 -60 2 container.0 with minecraft:bread 3")
     cmd("kill @e[type=item]")
     cmd("gamemode survival Test")
-    cmd("effect give Test minecraft:hunger 5 255", 7)
+    # nobody gets hungry on peaceful
+    cmd("difficulty easy")
+    cmd("effect give Test minecraft:hunger 8 255", 10)
     stand(-0.5, 0.4, 0, 45)
     held("minecraft:air")
     right_click(sneak=True)
     contents = cmd("data get block -1 -60 2 Items")
     check("sneaking eats from the basket", "count: 2" in contents, contents)
     cmd("gamemode creative Test")
+    cmd("difficulty peaceful")
 
     # ---- food bowl
     cmd("fill -8 -60 -8 8 -56 8 minecraft:air", 2)
