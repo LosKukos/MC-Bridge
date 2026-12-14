@@ -23,7 +23,7 @@ class AccessoryLayer extends RenderLayer<CatRenderState, AbstractFelineModel<Cat
         ModelPart head = this.getParentModel().root().getChild("head");
         float size = state.isBaby ? 0.75F : 1.0F;
         // top of the head, and under the chin; model space has y pointing down
-        draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.HAT), size, -2.0F, -0.5F);
+        draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.HAT), size * 0.65F, -2.1F, 0.3F);
         draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.BOW), size, 2.0F, -2.6F);
     }
 
@@ -32,7 +32,9 @@ class AccessoryLayer extends RenderLayer<CatRenderState, AbstractFelineModel<Cat
         if (item == null || item.isEmpty()) return;
         pose.pushPose();
         head.translateAndRotate(pose);
-        pose.translate(0.0F, y * size / 16.0F, z * size / 16.0F);
+        // kittens have a smaller head, so the offsets shrink with them
+        float offset = state.isBaby ? 0.75F : 1.0F;
+        pose.translate(0.0F, y * offset / 16.0F, z * offset / 16.0F);
         pose.scale(size, size, size);
         pose.rotateDegrees(Axis.ZP, 180.0F);
         item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);

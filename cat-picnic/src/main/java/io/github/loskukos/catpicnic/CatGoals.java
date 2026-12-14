@@ -3,6 +3,7 @@ package io.github.loskukos.catpicnic;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -115,10 +116,14 @@ public final class CatGoals {
             return true;
         }
 
-        protected Optional<BlockPos> nearest(BlockPos center, int radius, java.util.function.Predicate<BlockState> test) {
+        protected Optional<BlockPos> nearest(BlockPos center, int radius, Predicate<BlockState> test) {
+            return this.nearest(center, radius, test, p -> true);
+        }
+
+        protected Optional<BlockPos> nearest(BlockPos center, int radius, Predicate<BlockState> test, Predicate<BlockPos> free) {
             BlockPos best = null;
             for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -3, -radius), center.offset(radius, 3, radius))) {
-                if ((best == null || p.distSqr(center) < best.distSqr(center)) && test.test(this.cat.level().getBlockState(p))
+                if ((best == null || p.distSqr(center) < best.distSqr(center)) && test.test(this.cat.level().getBlockState(p)) && free.test(p)
                         && this.cat.level().getEntitiesOfClass(Cat.class, new AABB(p), c -> c != this.cat).isEmpty()) {
                     best = p.immutable();
                 }
@@ -184,8 +189,9 @@ public final class CatGoals {
         protected Optional<BlockPos> search() {
             Player owner = this.sittingOwner();
             if (owner == null) return Optional.empty();
-            return this.nearest(owner.blockPosition().above(), 3, s -> s.is(CatPicnic.BLANKET.get()))
-                    .filter(p -> this.cat.level().getEntitiesOfClass(SeatEntity.class, new AABB(p)).isEmpty());
+            // the closest blanket is usually the one the owner sits on, so occupied ones are skipped while searching
+            return this.nearest(owner.blockPosition().above(), 3, s -> s.is(CatPicnic.BLANKET.get()),
+                    p -> this.cat.level().getEntitiesOfClass(SeatEntity.class, new AABB(p)).isEmpty());
         }
 
         @Override
