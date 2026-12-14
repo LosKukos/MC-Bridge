@@ -319,14 +319,15 @@ try:
     cmd("tp @e[type=cat] 0.5 -60 -5.5")
     right_click()
     held("minecraft:air")
+    time.sleep(3)
+    yarn = cmd('execute if entity @e[type=item,nbt={Item:{id:"catpicnic:yarn_ball"}}]')
+    check("thrown yarn lands as an item", "Test passed" in yarn, yarn)
     played = False
     for _ in range(8):
         time.sleep(1)
         out = cmd('execute at @e[type=cat,limit=1] if entity @e[type=item,distance=..1.8]', 0.3)
         played = played or "Test passed" in out
     check("cat plays with the yarn", played)
-    yarn = cmd('execute if entity @e[type=item,nbt={Item:{id:"catpicnic:yarn_ball"}}]')
-    check("thrown yarn lands as an item", "Test passed" in yarn, yarn)
     shot("yarn")
     cmd("kill @e[type=item]")
     cmd("setblock 2 -60 3 catpicnic:cardboard_box")
