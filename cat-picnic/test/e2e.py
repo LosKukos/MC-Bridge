@@ -148,6 +148,9 @@ try:
         xdo("mousemove", "427", "240")
         xdo("windowraise", w)
         xdo("windowfocus", w)
+    # the first click only grabs the mouse
+    xdo("mousedown", "1", pause=0.15)
+    xdo("mouseup", "1", pause=1)
     shot("start")
     print("INFO windows", mine, other)
 
@@ -202,6 +205,7 @@ try:
     cmd("tp Venda 1.5 -60 2.5 180 0")
     cmd("execute positioned 0.5 -59.93 2.5 summon catpicnic:seat run ride Test mount @s", 0.3)
     cmd("execute positioned 1.5 -59.93 2.5 summon catpicnic:seat run ride Venda mount @s", 8)
+    print("INFO riding", cmd("data get entity Test RootVehicle.Entity.id").strip()[-200:])
     effects = cmd("data get entity Test active_effects")
     check("regeneration when sitting together", "regeneration" in effects, effects)
     check("resistance when sitting together", "resistance" in effects, effects)
@@ -229,7 +233,8 @@ try:
     right_click()
     time.sleep(2)
     shot("basket")
-    xdo("key", "Escape", pause=1)
+    # removing the block closes its screen without risking the pause menu
+    cmd("setblock -1 -60 2 minecraft:air", 2)
 
     # ---- food bowl
     cmd("fill -8 -60 -8 8 -56 8 minecraft:air", 2)
@@ -326,7 +331,6 @@ try:
     right_click()
     time.sleep(2)
     shot("diary")
-    xdo("key", "Escape", pause=1)
 
     check("both clients still connected", "lost connection" not in log())
 except Exception as error:  # still report what was collected

@@ -59,7 +59,7 @@ public final class CatPicnic {
     }
 
     public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT = ENTITIES.registerEntityType("seat", SeatEntity::new,
-            MobCategory.MISC, b -> b.sized(0.2F, 0.01F).noLootTable().noSave().clientTrackingRange(8));
+            MobCategory.MISC, b -> b.sized(0.2F, 0.01F).noLootTable().clientTrackingRange(8));
     public static final DeferredHolder<EntityType<?>, EntityType<YarnEntity>> YARN_ENTITY = ENTITIES.registerEntityType("yarn_ball", YarnEntity::new,
             MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(10));
 
