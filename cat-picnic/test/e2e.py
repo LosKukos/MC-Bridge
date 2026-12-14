@@ -91,6 +91,11 @@ def right_click(sneak=False):
         xdo("keyup", "Shift_L")
 
 
+def windows():
+    out = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True, text=True).stdout
+    return set(out.split())
+
+
 def client(name):
     game = ROOT / f"game-{name}"
     (game / "mods").mkdir(parents=True, exist_ok=True)
@@ -128,9 +133,22 @@ try:
     first = client("Test")
     check("first client joins", wait_for(r"Test joined the game", 600))
     time.sleep(10)
+    mine = windows()
     second = client("Venda")
     check("second client joins", wait_for(r"Venda joined the game", 600))
     time.sleep(25)
+    # both windows open centred and on top of each other: open Venda's menu to release the mouse, then pull them apart
+    other = windows() - mine
+    xdo("key", "Escape", pause=1)
+    for w in other:
+        xdo("windowmove", w, "900", "0")
+    for w in mine:
+        xdo("windowmove", w, "0", "0")
+        xdo("mousemove", "427", "240")
+        xdo("windowraise", w)
+        xdo("windowfocus", w)
+    shot("start")
+    print("INFO windows", mine, other)
 
     for rule in ("advance_time false", "spawn_mobs false", "advance_weather false"):
         cmd(f"gamerule {rule}")
@@ -154,7 +172,7 @@ try:
     for i, name in enumerate(items):
         where = f"hotbar.{i}"
         out = cmd(f"item replace entity Test {where} with catpicnic:{name}", 0.5)
-        check(f"give {name}", "Replaced a slot" in out, out)
+        check(f"give {name}", "Replaced 1 slot" in out, out)
     for i, name in enumerate(blocks):
         cmd(f"item replace entity Test inventory.{i} with catpicnic:{name}", 0.4)
     cmd("gamemode survival Test")
