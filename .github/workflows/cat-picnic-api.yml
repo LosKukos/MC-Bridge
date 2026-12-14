@@ -16,12 +16,14 @@ jobs:
         working-directory: cat-picnic
         run: |
           chmod +x gradlew
-          ./gradlew createMinecraftArtifacts -q --no-configuration-cache
+          ./gradlew createMinecraftArtifacts compileJava --no-configuration-cache -q
           mkdir /tmp/src /tmp/out
-          SOURCES=$(find build/moddev -name '*sources*.jar' | head -1)
+          find . $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -iE "minecraft|neoforge|merged|sources" | grep -v transforms | head -40
+          SOURCES=$(find . $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -iE "(minecraft|neoforge).*sources|sources.*(minecraft|neoforge)" | xargs -r ls -S | head -1)
+          echo "SOURCES=$SOURCES"
           unzip -q "$SOURCES" -d /tmp/src
           (cd /tmp/src && while read -r p; do for f in $p; do [ -f "$f" ] && cp --parents "$f" /tmp/out/ || true; done; done) < api.txt
-          RES=$(find build/moddev -name '*.jar' ! -name '*sources*' | xargs -I{} sh -c 'unzip -l {} | grep -q "data/minecraft/recipe/bread.json" && echo {}' | head -1)
+          RES=$(find . $HOME/.gradle $HOME/.cache -name '*.jar' ! -name '*sources*' 2>/dev/null | grep -iE 'minecraft|neoforge' | xargs -I{} sh -c 'unzip -l {} | grep -q "data/minecraft/recipe/bread.json" && echo {}' | head -1)
           [ -n "$RES" ] && unzip -q "$RES" data/minecraft/recipe/bread.json data/minecraft/recipe/cake.json data/minecraft/recipe/white_carpet.json data/minecraft/loot_table/blocks/cake.json data/minecraft/loot_table/blocks/lantern.json 'assets/minecraft/items/bread.json' 'assets/minecraft/items/lantern.json' -d /tmp/out || true
           (cd /tmp/src && find net -name '*.java' | grep -iE "cat|feline|seat|renderstatemodif" ) > /tmp/out/filelist.txt
           echo "=== B64"
