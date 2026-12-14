@@ -128,7 +128,7 @@ public final class PicnicBlocks {
                 return;
             }
         }
-        if (!player.getInventory().add(rest)) player.drop(rest, false);
+        if (!player.getInventory().add(rest)) player.spawnAtLocation(player.level(), rest);
     }
 
     /** A hungry player sitting at the picnic takes a bite from a basket within reach. */
