@@ -52,6 +52,29 @@ index 3c4d004..12ca598 100644
              } else {
                  newProvider = null;
              }
+diff --git a/src/mod/java/org/sinytra/connector/mod/mixin/item/IItemExtensionMixin.java b/src/mod/java/org/sinytra/connector/mod/mixin/item/IItemExtensionMixin.java
+deleted file mode 100644
+index a340229..0000000
+--- a/src/mod/java/org/sinytra/connector/mod/mixin/item/IItemExtensionMixin.java
++++ /dev/null
+@@ -1,17 +0,0 @@
+-package org.sinytra.connector.mod.mixin.item;
+-
+-import net.minecraft.world.entity.monster.piglin.PiglinAi;
+-import net.minecraft.world.item.ItemStack;
+-import net.neoforged.neoforge.common.extensions.IItemExtension;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-
+-@Mixin(IItemExtension.class)
+-public interface IItemExtensionMixin {
+-    @Inject(method = "isPiglinCurrency", at = @At("HEAD"), cancellable = true)
+-    default void redirectIsPiglinCurrency(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+-        cir.setReturnValue(PiglinAi.isBarterCurrency(stack));
+-    }
+-}
 diff --git a/src/mod/java/org/sinytra/connector/mod/mixin/item/ItemStackMixin.java b/src/mod/java/org/sinytra/connector/mod/mixin/item/ItemStackMixin.java
 index da9f5ea..895eef6 100644
 --- a/src/mod/java/org/sinytra/connector/mod/mixin/item/ItemStackMixin.java
@@ -131,10 +154,14 @@ index 9d75ed2..0000000
 -    }
 -}
 diff --git a/src/mod/resources/connector.mixins.json b/src/mod/resources/connector.mixins.json
-index 810c68e..6ff82ad 100644
+index 810c68e..a8e19c2 100644
 --- a/src/mod/resources/connector.mixins.json
 +++ b/src/mod/resources/connector.mixins.json
-@@ -9,12 +9,10 @@
+@@ -5,16 +5,13 @@
+   "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "block.IBlockExtensionMixin",
+-    "item.IItemExtensionMixin",
      "item.ItemStackMixin",
      "network.BundlerInfoMixin",
      "network.StreamCodecMixin",
