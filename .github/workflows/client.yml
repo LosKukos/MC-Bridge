@@ -27,42 +27,83 @@ jobs:
       - name: Instalace
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers imagemagick x11-utils > /dev/null
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers imagemagick x11-utils xdotool > /dev/null
           pip install -q portablemc==5.0.6
           mkdir -p game/mods
           python3 -I self/scripts/get_mods.py self/mods.txt game/mods
           cp self/bridge/*.jar game/mods/
           # bez uvítací obrazovky, která by čekala na kliknutí
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\n' > game/options.txt
-      - name: Start klienta
+      - name: Server + klient, připojení do světa
         run: |
+          curl -sfLo installer.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar
+          java -jar installer.jar --installServer server > install.log
+          mkdir -p server/mods
+          cp game/mods/*.jar server/mods/
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngamemode=creative\nspawn-protection=0\n' > server/server.properties
+          echo eula=true > server/eula.txt
+          mkfifo server/in
+          (cd server && exec ./run.sh nogui < in > ../server.log 2>&1) &
+          exec 3> server/in
+          for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 5; done
+          grep -q 'Done (' server.log || { echo "SERVER NENASTARTOVAL"; tail -40 server.log; exit 1; }
+
           export DISPLAY=:99
           Xvfb :99 -screen 0 1280x720x24 +extension GLX > xvfb.log 2>&1 &
           sleep 2
-          portablemc --main-dir "$PWD/mc" start --mc-dir "$PWD/game" --jvm "$JAVA_HOME/bin/java" -u Test neoforge::$NEO > client.log 2>&1 &
-          PID=$!
-          for i in $(seq 1 120); do
-            grep -qE "Sound engine started|incompatible Fabric|Error loading mods|Crash Report|Reported exception" client.log && break
-            kill -0 $PID 2>/dev/null || break
+          portablemc --main-dir "$PWD/mc" start --mc-dir "$PWD/game" --jvm "$JAVA_HOME/bin/java" -u Test --join-server 127.0.0.1 neoforge::$NEO > client.log 2>&1 &
+          for i in $(seq 1 90); do
+            grep -qE "Test joined the game" server.log && break
+            grep -qE "incompatible Fabric|Error loading mods|Crash Report|Reported exception" client.log && break
             sleep 5
           done
-          sleep 40
-          import -window root -resize 640x360 -quality 60 shot.jpg || true
+          sleep 30
+          cmd() { echo "$1" >&3; sleep 2; }
+          shot() { import -window root -resize 640x360 -quality 60 $1.jpg || true; }
+          cmd "gamerule advance_time false"
+          cmd "time set day"
+          cmd "fill -3 -61 -3 3 -61 4 minecraft:stone"
+          cmd "fill -3 -60 -3 3 -57 4 minecraft:air"
+          cmd "tp Test 0.5 -60 -0.5 0 35"
+          cmd "setblock -1 -60 2 farmersdelight:cutting_board"
+          cmd "setblock 0 -60 2 farmersdelight:stove"
+          cmd "setblock 0 -59 2 farmersdelight:skillet"
+          cmd "setblock 1 -60 2 farmersdelight:stove"
+          cmd "setblock 1 -59 2 farmersdelight:cooking_pot"
+          cmd "setblock 2 -60 2 minecraft:crafting_table"
+          cmd "item replace entity Test weapon.mainhand with farmersdelight:iron_knife"
+          cmd "recipe give Test *"
+          cmd "reload"
+          sleep 25
+          shot svet
+          # pravým klikem na prkénko s jídlem v ruce
+          cmd "tp Test -0.5 -60 0.5 0 42"
+          cmd "item replace entity Test weapon.mainhand with minecraft:porkchop 4"
+          sleep 3
+          xdotool mousemove 640 360 click 3 || true
+          sleep 3
+          cmd "item replace entity Test weapon.mainhand with farmersdelight:iron_knife"
+          sleep 3
+          shot prkenko
+          xdotool click 3 || true
+          sleep 6
+          shot krajeni
+          echo stop >&3 || true
+          pkill -f portablemc || true
+          sleep 10
           pkill -f java || true
-          echo "=== CHYBY"
-          grep -E "/(ERROR|FATAL)\]|^Caused by|^[a-z]+\.[A-Za-z0-9_.]+(Exception|Error)|Sound engine started|incompatible Fabric|failing mixins|^- " client.log game/logs/latest.log | cut -c1-300 | sort -u | head -80 || true
-          echo "=== AUDIT"
-          find game/.cache -name patch_audit.txt -exec cat {} + | cut -c1-260 | head -500 || true
+          for f in server.log game/logs/latest.log; do
+            echo "=== CHYBY $f"
+            grep -E "/(ERROR|FATAL)\]|^Caused by|Mixin(Apply|Transformer)Error|InvalidInjection|joined the game|lost connection|Unknown|Incorrect argument|Set the block|Could not set|Crash Report|Reported exception" $f | grep -vE "Realms|authlib|narrator|flite|OpenAL|SoundSystem|user properties|backend OpenGL|HttpException" | cut -c1-300 | head -50 || true
+          done
           echo "=== KONEC"
-          tail -30 client.log | cut -c1-300
-          echo "=== SHOT"
-          base64 -w 2000 shot.jpg || true
+          for n in svet prkenko krajeni; do echo "=== SHOT $n"; base64 -w 2000 $n.jpg || true; done
           echo "=== KONEC SHOT"
-          grep -q "Sound engine started" game/logs/latest.log && ! grep -q "incompatible Fabric" game/logs/latest.log
+          grep -q "Test joined the game" server.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: klient
           path: |
             *.log
-            shot.jpg
+            *.jpg
