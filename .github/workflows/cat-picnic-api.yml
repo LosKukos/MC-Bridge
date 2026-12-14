@@ -20,7 +20,7 @@ jobs:
           mkdir /tmp/src /tmp/out
           # collect every jar carrying game or NeoForge .java sources
           find build $HOME/.gradle $HOME/.cache -name '*.jar' 2>/dev/null | grep -E "neoformruntime|moddev|neoforge" | while read -r j; do
-            unzip -Z1 "$j" 2>/dev/null | grep -qE "^net/(minecraft|neoforged)/.*\.java$" && { echo "SOURCES=$j"; unzip -qn "$j" 'net/*.java' -d /tmp/src || true; }
+            unzip -Z1 "$j" 2>/dev/null | grep -qE "^net/(minecraft|neoforged)/.*\.java$" && { echo "SOURCES=$j"; unzip -qn "$j" 'net/*.java' -d /tmp/src || true; } || true
           done
           echo "cat: $(find /tmp/src -name Cat.java | head -1)"
           (cd /tmp/src && while read -r p; do for f in $p; do [ -f "$f" ] && cp --parents "$f" /tmp/out/ || true; done; done) < api.txt
