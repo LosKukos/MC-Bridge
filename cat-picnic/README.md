@@ -35,6 +35,10 @@ These work with ordinary tamed cats. "Your cat" means a cat you tamed.
 | Box, cat tree, scratching post | Just place them; cats use them on their own. |
 | Cat diary | One page per cat: pets, meals, gifts and where it last slept. |
 
+## Docs
+
+How it is supposed to work and look: [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Recipes
 
 | Item | Ingredients |
