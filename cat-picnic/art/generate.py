@@ -62,13 +62,13 @@ def textures():
                 wicker.putpixel((x, y), (122, 80, 40, 255))
     save(wicker, "block", "picnic_basket")
 
-    for name, glow in (("picnic_lantern", (150, 140, 118)), ("picnic_lantern_lit", (255, 214, 120))):
+    for name, glow in (("picnic_lantern", (214, 156, 176)), ("picnic_lantern_lit", (255, 186, 206))):
         img = noise(glow, 8, 3)
         draw = ImageDraw.Draw(img)
         for x in (0, 5, 10, 15):
-            draw.line([(x, 0), (x, 15)], fill=(62, 52, 48, 255))
+            draw.line([(x, 0), (x, 15)], fill=(150, 78, 104, 255))
         for y in (0, 15):
-            draw.line([(0, y), (15, y)], fill=(62, 52, 48, 255))
+            draw.line([(0, y), (15, y)], fill=(150, 78, 104, 255))
         save(img, "block", name)
 
     save(noise((214, 126, 158), 9, 4), "block", "cat_bed")
