@@ -3,6 +3,17 @@
 This is the reference for the intended behaviour and appearance. If the game does something different, either the mod or this page is wrong, so fix one of them.
 Version described: **0.2.4** (Minecraft 26.3, NeoForge 26.3.0.119). Screenshots are in [`img/`](img/) (taken by the automated test).
 
+## Pictures
+
+Taken by the automated test in a software-rendered client, so they are small and plain. The point is shape and colour, not quality.
+
+| | |
+| --- | --- |
+| ![All blocks in a row](img/blocks.jpg) | ![Picnic by day](img/picnic.jpg) |
+| From the left: cat tree, scratching post, cardboard box, food bowl, cat bed, lantern, basket, blanket. | Two players and a cat on blankets, the basket behind. |
+| ![Picnic at dusk](img/night.jpg) | ![Cat furniture](img/furniture.jpg) |
+| The same picnic after dark. | A cat in the box, the post and the tree. |
+
 ## Idea
 
 A small mod for two players who play together and have cats. It adds a picnic, which gives a short romantic break with a bonus, and a few things for cats. Nothing here changes the game when you do not use it.
@@ -69,6 +80,10 @@ All recipes use ordinary items and show up in the recipe book and in JEI. The li
 - A photo (camera) item, a teapot.
 - Hats or bows, if there is a good way to place them on the cat.
 - A picnic effect that works with other mods' seats.
+
+## Known gaps
+- Using the basket on a blanket (the combined block) is **not covered by the automated test**; it only places the blocks directly. Check it by hand.
+- The screenshots show the basket next to the blanket, not on it.
 
 ## How it is checked
 The **Cat Picnic test** workflow runs a dedicated server and two real clients and goes through the features above (`test/e2e.py`). It does not check looks, only that things work. Looks are checked by hand with the screenshots.
