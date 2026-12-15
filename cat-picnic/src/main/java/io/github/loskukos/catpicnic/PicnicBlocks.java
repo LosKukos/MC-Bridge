@@ -18,6 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -54,6 +56,19 @@ public final class PicnicBlocks {
             return SHAPE;
         }
 
+        /** A basket used on a blanket stands on it, instead of floating a block above the floor. */
+        @Override
+        protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                InteractionHand hand, BlockHitResult hit) {
+            if (!stack.is(CatPicnic.BASKET.asItem())) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            if (!level.isClientSide()) {
+                level.setBlockAndUpdate(pos, CatPicnic.BASKET.get().defaultBlockState().setValue(Basket.BLANKET, true));
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (player.isShiftKeyDown() || player.isPassenger()) return InteractionResult.PASS;
@@ -63,15 +78,23 @@ public final class PicnicBlocks {
     }
 
     public static class Basket extends Block implements EntityBlock {
+        public static final BooleanProperty BLANKET = BooleanProperty.create("blanket");
         private static final VoxelShape SHAPE = Block.box(2, 0, 3, 14, 9, 13);
+        private static final VoxelShape ON_BLANKET = Shapes.or(Block.box(0, 0, 0, 16, 1, 16), Block.box(2, 1, 3, 14, 10, 13));
 
         public Basket(Properties properties) {
             super(properties);
+            this.registerDefaultState(this.stateDefinition.any().setValue(BLANKET, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(BLANKET);
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return state.getValue(BLANKET) ? ON_BLANKET : SHAPE;
         }
 
         @Override

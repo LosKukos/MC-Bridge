@@ -5,7 +5,7 @@ It is a native NeoForge mod, so it does **not** need the bridge from this reposi
 
 ## Install
 
-Put [`release/catpicnic-0.2.2.jar`](release/) into the `mods` folder on **the server and on every client**.
+Put [`release/catpicnic-0.2.3.jar`](release/) into the `mods` folder on **the server and on every client**.
 Everything is in the **Cat Picnic** creative tab, and can be crafted in survival. The game shows Czech names when set to Czech.
 
 ## Picnic
@@ -14,7 +14,7 @@ Everything is in the **Cat Picnic** creative tab, and can be crafted in survival
 | --- | --- |
 | Sit down | Right-click a picnic blanket. Sneak to stand up. |
 | Regeneration + Resistance | Two players sit within 3 blocks of each other for 3 seconds. Lasts up to a minute after standing up. |
-| Basket | Right-click to open (9 slots). Sneak + empty hand eats straight from it. |
+| Basket | Use it on a blanket and it stands on it. Right-click to open (9 slots). Sneak + empty hand eats straight from it. |
 | Shared meal | While you sit together, a hungry player takes a bite from a basket within 2 blocks every 15 seconds, with all the effects of the food. |
 | Fireflies | After dark they gather around the picnic. |
 | Lantern | Lights up by itself when it gets dark, with fireflies. |

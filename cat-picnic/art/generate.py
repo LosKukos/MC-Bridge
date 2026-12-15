@@ -134,9 +134,13 @@ def item_definition(name):
 
 def blocks():
     block_model("picnic_blanket", {"a": "picnic_blanket"}, [box([0, 0, 0], [16, 1, 16], "a")], "picnic_blanket")
-    block_model("picnic_basket", {"a": "picnic_basket"}, [
-        box([2, 0, 3], [14, 7, 13], "a"), box([2, 7, 3], [14, 8, 13], "a"),
-        box([2, 8, 7], [3, 12, 9], "a"), box([13, 8, 7], [14, 12, 9], "a"), box([2, 12, 7], [14, 13, 9], "a")], "picnic_basket")
+    basket = [box([2, 0, 3], [14, 7, 13], "a"), box([2, 7, 3], [14, 8, 13], "a"),
+              box([2, 8, 7], [3, 12, 9], "a"), box([13, 8, 7], [14, 12, 9], "a"), box([2, 12, 7], [14, 13, 9], "a")]
+    block_model("picnic_basket", {"a": "picnic_basket"}, basket, "picnic_basket")
+    # a basket put on a blanket stands on it: the blanket is part of the same block
+    lifted = [box([e["from"][0], e["from"][1] + 1, e["from"][2]], [e["to"][0], e["to"][1] + 1, e["to"][2]], "a") for e in basket]
+    block_model("picnic_basket_on_blanket", {"a": "picnic_basket", "b": "picnic_blanket"},
+                [box([0, 0, 0], [16, 1, 16], "b")] + lifted, "picnic_basket")
     for name, tex in (("picnic_lantern", "picnic_lantern"), ("picnic_lantern_lit", "picnic_lantern_lit")):
         block_model(name, {"a": tex, "f": "picnic_lantern"}, [
             box([5, 0, 5], [11, 7, 11], "a"), box([6, 7, 6], [10, 9, 10], "f"), box([7, 9, 7], [9, 10, 9], "f")], tex)
@@ -158,6 +162,8 @@ def blocks():
     simple = ["picnic_blanket", "picnic_basket", "cat_bed", "cardboard_box", "scratching_post", "cat_tree"]
     for name in simple:
         write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{ID}:block/{name}"}}})
+    write(ASSETS / "blockstates/picnic_basket.json", {"variants": {
+        "blanket=false": {"model": f"{ID}:block/picnic_basket"}, "blanket=true": {"model": f"{ID}:block/picnic_basket_on_blanket"}}})
     write(ASSETS / "blockstates/food_bowl.json", {"variants": {
         "full=false": {"model": f"{ID}:block/food_bowl"}, "full=true": {"model": f"{ID}:block/food_bowl_full"}}})
     write(ASSETS / "blockstates/picnic_lantern.json", {"variants": {
@@ -168,6 +174,14 @@ def blocks():
         write(DATA / "loot_table/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
             "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}]}]})
+    # the blanket under a basket comes back as an item when the basket is broken
+    loot = DATA / "loot_table/blocks/picnic_basket.json"
+    data = json.loads(loot.read_text())
+    data["pools"].append({"rolls": 1, "condition": {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:survives_explosion"},
+        {"type": "minecraft:block_state_property", "block": f"{ID}:picnic_basket", "properties": {"blanket": "true"}}]},
+        "entries": [{"type": "minecraft:item", "name": f"{ID}:picnic_blanket"}]})
+    write(loot, data)
 
 
 def items():

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "blanket=false": {
       "model": "catpicnic:block/picnic_basket"
+    },
+    "blanket=true": {
+      "model": "catpicnic:block/picnic_basket_on_blanket"
     }
   }
 }
