@@ -24,7 +24,7 @@ class AccessoryLayer extends RenderLayer<CatRenderState, AbstractFelineModel<Cat
         float size = state.isBaby ? 0.75F : 1.0F;
         // top of the head, and under the chin; model space has y pointing down
         draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.HAT), size * 0.42F, 0.55F, -2.1F, 0.2F, 14.0F);
-        draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.BOW), size, 0.0F, 2.0F, -2.6F, 0.0F);
+        draw(pose, collector, light, state, head, state.getRenderData(ClientSetup.BOW), size * 0.55F, 0.0F, 2.6F, -2.8F, 0.0F);
     }
 
     private static void draw(PoseStack pose, SubmitNodeCollector collector, int light, CatRenderState state, ModelPart head,
