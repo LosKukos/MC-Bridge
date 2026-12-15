@@ -162,8 +162,7 @@ def blocks():
     simple = ["picnic_blanket", "picnic_basket", "cat_bed", "cardboard_box", "scratching_post", "cat_tree"]
     for name in simple:
         write(ASSETS / "blockstates" / f"{name}.json", {"variants": {"": {"model": f"{ID}:block/{name}"}}})
-    write(ASSETS / "blockstates/picnic_basket.json", {"variants": {
-        "blanket=false": {"model": f"{ID}:block/picnic_basket"}, "blanket=true": {"model": f"{ID}:block/picnic_basket_on_blanket"}}})
+    write(ASSETS / "blockstates/picnic_basket_on_blanket.json", {"variants": {"": {"model": f"{ID}:block/picnic_basket_on_blanket"}}})
     write(ASSETS / "blockstates/food_bowl.json", {"variants": {
         "full=false": {"model": f"{ID}:block/food_bowl"}, "full=true": {"model": f"{ID}:block/food_bowl_full"}}})
     write(ASSETS / "blockstates/picnic_lantern.json", {"variants": {
@@ -174,14 +173,12 @@ def blocks():
         write(DATA / "loot_table/blocks" / f"{name}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
             "entries": [{"type": "minecraft:item", "name": f"{ID}:{name}"}]}]})
-    # the blanket under a basket comes back as an item when the basket is broken
-    loot = DATA / "loot_table/blocks/picnic_basket.json"
-    data = json.loads(loot.read_text())
-    data["pools"].append({"rolls": 1, "condition": {"type": "minecraft:all_of", "terms": [
-        {"type": "minecraft:survives_explosion"},
-        {"type": "minecraft:block_state_property", "block": f"{ID}:picnic_basket", "properties": {"blanket": "true"}}]},
-        "entries": [{"type": "minecraft:item", "name": f"{ID}:picnic_blanket"}]})
-    write(loot, data)
+    # the blanket under a basket comes back too when it is broken
+    write(DATA / "loot_table/blocks/picnic_basket_on_blanket.json", {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+         "entries": [{"type": "minecraft:item", "name": f"{ID}:picnic_basket"}]},
+        {"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+         "entries": [{"type": "minecraft:item", "name": f"{ID}:picnic_blanket"}]}]})
 
 
 def items():
@@ -217,6 +214,7 @@ NAMES = {
     "itemGroup.catpicnic": ("Cat Picnic", "Kočičí piknik"),
     "block.catpicnic.picnic_blanket": ("Picnic Blanket", "Pikniková deka"),
     "block.catpicnic.picnic_basket": ("Picnic Basket", "Piknikový košík"),
+    "block.catpicnic.picnic_basket_on_blanket": ("Picnic Basket on a Blanket", "Piknikový košík na dece"),
     "block.catpicnic.picnic_lantern": ("Picnic Lantern", "Piknikový lampion"),
     "block.catpicnic.cat_bed": ("Cat Bed", "Kočičí pelíšek"),
     "block.catpicnic.food_bowl": ("Food Bowl", "Miska na jídlo"),

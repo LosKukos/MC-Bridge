@@ -32,6 +32,8 @@ public final class CatPicnic {
 
     public static final DeferredBlock<PicnicBlocks.Blanket> BLANKET = block("picnic_blanket", PicnicBlocks.Blanket::new, SoundType.WOOL);
     public static final DeferredBlock<PicnicBlocks.Basket> BASKET = block("picnic_basket", PicnicBlocks.Basket::new, SoundType.WOOD);
+    public static final DeferredBlock<PicnicBlocks.BasketOnBlanket> BASKET_ON_BLANKET = block("picnic_basket_on_blanket",
+            PicnicBlocks.BasketOnBlanket::new, SoundType.WOOD);
     public static final DeferredBlock<PicnicBlocks.Lantern> LANTERN = BLOCKS.registerBlock("picnic_lantern", PicnicBlocks.Lantern::new,
             p -> p.strength(0.3F).sound(SoundType.LANTERN).noOcclusion().lightLevel(s -> s.getValue(PicnicBlocks.Lantern.LIT) ? 14 : 0));
     public static final DeferredBlock<CatBlocks.Bed> BED = block("cat_bed", CatBlocks.Bed::new, SoundType.WOOL);
@@ -56,7 +58,7 @@ public final class CatPicnic {
             MobCategory.MISC, b -> b.sized(0.25F, 0.25F).noLootTable().clientTrackingRange(4).updateInterval(10));
 
     public static final Supplier<BlockEntityType<PicnicBlocks.BasketEntity>> BASKET_ENTITY = BLOCK_ENTITIES.register("picnic_basket",
-            () -> new BlockEntityType<>(PicnicBlocks.BasketEntity::new, BASKET.get()));
+            () -> new BlockEntityType<>(PicnicBlocks.BasketEntity::new, BASKET.get(), BASKET_ON_BLANKET.get()));
 
     static {
         TABS.register("tab", () -> CreativeModeTab.builder()

@@ -12,30 +12,6 @@
           "name": "catpicnic:picnic_basket"
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "condition": {
-        "type": "minecraft:all_of",
-        "terms": [
-          {
-            "type": "minecraft:survives_explosion"
-          },
-          {
-            "type": "minecraft:block_state_property",
-            "block": "catpicnic:picnic_basket",
-            "properties": {
-              "blanket": "true"
-            }
-          }
-        ]
-      },
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "catpicnic:picnic_blanket"
-        }
-      ]
     }
   ]
 }

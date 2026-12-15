@@ -62,7 +62,7 @@ public final class PicnicBlocks {
                 InteractionHand hand, BlockHitResult hit) {
             if (!stack.is(CatPicnic.BASKET.asItem())) return InteractionResult.TRY_WITH_EMPTY_HAND;
             if (!level.isClientSide()) {
-                level.setBlockAndUpdate(pos, CatPicnic.BASKET.get().defaultBlockState().setValue(Basket.BLANKET, true));
+                level.setBlockAndUpdate(pos, CatPicnic.BASKET_ON_BLANKET.get().defaultBlockState());
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
@@ -78,23 +78,15 @@ public final class PicnicBlocks {
     }
 
     public static class Basket extends Block implements EntityBlock {
-        public static final BooleanProperty BLANKET = BooleanProperty.create("blanket");
         private static final VoxelShape SHAPE = Block.box(2, 0, 3, 14, 9, 13);
-        private static final VoxelShape ON_BLANKET = Shapes.or(Block.box(0, 0, 0, 16, 1, 16), Block.box(2, 1, 3, 14, 10, 13));
 
         public Basket(Properties properties) {
             super(properties);
-            this.registerDefaultState(this.stateDefinition.any().setValue(BLANKET, false));
-        }
-
-        @Override
-        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(BLANKET);
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return state.getValue(BLANKET) ? ON_BLANKET : SHAPE;
+            return SHAPE;
         }
 
         @Override
@@ -120,6 +112,20 @@ public final class PicnicBlocks {
                 }
             }
             return InteractionResult.SUCCESS;
+        }
+    }
+
+    /** A basket standing on a blanket: its own block, so that breaking it gives both back. */
+    public static class BasketOnBlanket extends Basket {
+        private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 1, 16), Block.box(2, 1, 3, 14, 10, 13));
+
+        public BasketOnBlanket(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
         }
     }
 

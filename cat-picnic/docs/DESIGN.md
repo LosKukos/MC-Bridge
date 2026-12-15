@@ -1,7 +1,7 @@
 # Cat Picnic: how it should work and look
 
 This is the reference for the intended behaviour and appearance. If the game does something different, either the mod or this page is wrong, so fix one of them.
-Version described: **0.2.3** (Minecraft 26.3, NeoForge 26.3.0.119). Screenshots are in [`img/`](img/) (taken by the automated test).
+Version described: **0.2.4** (Minecraft 26.3, NeoForge 26.3.0.119). Screenshots are in [`img/`](img/) (taken by the automated test).
 
 ## Idea
 

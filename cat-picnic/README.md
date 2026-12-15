@@ -5,7 +5,7 @@ It is a native NeoForge mod, so it does **not** need the bridge from this reposi
 
 ## Install
 
-Put [`release/catpicnic-0.2.3.jar`](release/) into the `mods` folder on **the server and on every client**.
+Put [`release/catpicnic-0.2.4.jar`](release/) into the `mods` folder on **the server and on every client**.
 Everything is in the **Cat Picnic** creative tab, and can be crafted in survival. The game shows Czech names when set to Czech.
 
 ## Picnic
