@@ -182,7 +182,7 @@ try:
     time.sleep(4)
     shot("blocks")
 
-    items = ["cat_bell", "yarn_ball", "cat_diary", "bow_pink", "bow_red", "bow_blue", "hat_straw", "hat_beanie", "hat_crown"]
+    items = ["cat_bell", "yarn_ball", "cat_diary"]
     for i, name in enumerate(items):
         where = f"hotbar.{i}"
         out = cmd(f"item replace entity Test {where} with catpicnic:{name}", 0.5)
@@ -306,21 +306,6 @@ try:
     check("a PatPat pat is counted as petting", "pets: 1" in memory, memory)
     sitting = cat_data("Sitting")
     check("patting does not make the cat stand up", "1b" in sitting, sitting)
-    held("catpicnic:hat_straw")
-    right_click()
-    held("catpicnic:bow_pink")
-    right_click()
-    worn = cat_data('"neoforge:attachments"')
-    check("cat wears a hat", "hat_straw" in worn, worn)
-    check("cat wears a bow", "bow_pink" in worn, worn)
-    held("minecraft:air")
-    stand(0.5, 1.2, 0, 47)
-    time.sleep(3)
-    shot("dressed")
-    cmd("tp @e[type=cat] 0.5 -60 2.5 135 0")
-    cmd("data merge entity @e[type=cat,limit=1] {Rotation:[135f,0f]}", 3)
-    shot("dressed_side")
-
     # ---- bed and respawn
     cmd("setblock 3 -60 3 catpicnic:cat_bed")
     stand(3.5, 1.4, 0, 36)
@@ -334,7 +319,6 @@ try:
     x, y, z = cat_pos()
     check("cat survives death", "10.0f" in health, health)
     check("cat wakes up in its bed", abs(x - 3.5) < 1 and abs(z - 3.5) < 1, f"cat at {x} {y} {z}")
-    check("cat keeps its accessories", "hat_straw" in cat_data('"neoforge:attachments"'))
     shot("respawn")
     cmd("tp @e[type=cat] 3.5 -60 -2.5")
     # a cat that has just woken up sits and waits; tell it to get up

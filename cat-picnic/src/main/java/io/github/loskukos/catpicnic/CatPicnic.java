@@ -50,14 +50,6 @@ public final class CatPicnic {
     public static final DeferredItem<PicnicItems.Yarn> YARN = ITEMS.registerItem("yarn_ball", PicnicItems.Yarn::new, p -> p.stacksTo(16));
     public static final DeferredItem<PicnicItems.Diary> DIARY = ITEMS.registerItem("cat_diary", PicnicItems.Diary::new, p -> p.stacksTo(1));
 
-    public static final List<String> BOWS = List.of("bow_pink", "bow_red", "bow_blue");
-    public static final List<String> HATS = List.of("hat_straw", "hat_beanie", "hat_crown");
-
-    static {
-        for (String id : BOWS) ITEMS.registerItem(id, Item::new, p -> p.stacksTo(1));
-        for (String id : HATS) ITEMS.registerItem(id, Item::new, p -> p.stacksTo(1));
-    }
-
     public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT = ENTITIES.registerEntityType("seat", SeatEntity::new,
             MobCategory.MISC, b -> b.sized(0.2F, 0.01F).noLootTable().clientTrackingRange(8));
     public static final DeferredHolder<EntityType<?>, EntityType<YarnEntity>> YARN_ENTITY = ENTITIES.registerEntityType("yarn_ball", YarnEntity::new,

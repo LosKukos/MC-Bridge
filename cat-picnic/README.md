@@ -5,7 +5,7 @@ It is a native NeoForge mod, so it does **not** need the bridge from this reposi
 
 ## Install
 
-Put [`release/catpicnic-0.2.1.jar`](release/) into the `mods` folder on **the server and on every client**.
+Put [`release/catpicnic-0.2.2.jar`](release/) into the `mods` folder on **the server and on every client**.
 Everything is in the **Cat Picnic** creative tab, and can be crafted in survival. The game shows Czech names when set to Czech.
 
 ## Picnic
@@ -27,7 +27,6 @@ These work with ordinary tamed cats. "Your cat" means a cat you tamed.
 | --- | --- |
 | Pet | Sneak + right-click with an empty hand. With [PatPat](https://modrinth.com/mod/patpat) installed, its pats count. |
 | Picnic company | Sit on a blanket and your cat (not told to sit, within 20 blocks) lies down on a free blanket next to you. After a while it may bring a flower, at most once per game day. |
-| Dress up | Right-click with a bow or a hat. Shears take them off again. |
 | Bed | Right-click the bed to assign your nearest cat (within 8 blocks). One cat per bed. |
 | **Respawn** | A cat with a bed does not die: it wakes up in the bed, healthy, and sits there until you tell it to get up. If the bed is broken, this protection is gone. |
 | Food bowl | Put a fish in. A hungry or hurt cat comes, eats it and heals. |
@@ -51,10 +50,6 @@ These work with ordinary tamed cats. "Your cat" means a cat you tamed.
 | Cat Bell | string, 2 gold nuggets, gold ingot |
 | Ball of Yarn (2) | 3 string, pink dye |
 | Cat Diary | book, cod |
-| Bows | 2 wool of the colour, string |
-| Straw Hat | 4 wheat |
-| Beanie | string, 2 wool |
-| Crown | 5 gold nuggets |
 
 The recipe book in game shows the exact shapes.
 

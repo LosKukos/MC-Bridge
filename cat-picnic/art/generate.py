@@ -115,11 +115,6 @@ def textures():
     ], {"b": (92, 58, 40, 255), "c": (150, 98, 66, 255), "w": (244, 236, 220, 255), "p": (250, 214, 196, 255)}),
         "item", "cat_diary")
 
-    for name, color in (("bow_pink", (240, 128, 170)), ("bow_red", (200, 48, 56)), ("bow_blue", (78, 140, 222))):
-        save(noise(color, 8, 11), "item", name)
-    save(noise((226, 192, 108), 14, 12), "item", "hat_straw")
-    save(noise((110, 160, 140), 10, 13), "item", "hat_beanie")
-    save(noise((244, 200, 62), 9, 14), "item", "hat_crown")
 
 
 # ---------------------------------------------------------------- models
@@ -180,30 +175,6 @@ def items():
         write(ASSETS / "models/item" / f"{name}.json", {"parent": "minecraft:item/generated",
               "textures": {"layer0": f"{ID}:item/{name}"}})
         item_definition(name)
-    # accessories are 3D models centred on (8, 8, 8); the same model is drawn on the cat's head
-    bow = [box([4.8, 6.8, 7.5], [7.2, 9.2, 8.5], "t"), box([8.8, 6.8, 7.5], [11.2, 9.2, 8.5], "t"),
-           box([7.2, 7.2, 7.2], [8.8, 8.8, 8.8], "t")]
-    shapes = {
-        "bow_pink": bow, "bow_red": bow, "bow_blue": bow,
-        "hat_straw": [box([4, 8, 4], [12, 8.8, 12], "t"), box([5.5, 8.8, 5.5], [10.5, 11, 10.5], "t")],
-        "hat_beanie": [box([5.5, 8, 5.5], [10.5, 11, 10.5], "t"), box([7, 11, 7], [9, 13, 9], "t")],
-        "hat_crown": [box([5.5, 8, 5.5], [10.5, 9.5, 6.2], "t"), box([5.5, 8, 9.8], [10.5, 9.5, 10.5], "t"),
-                      box([5.5, 8, 6.2], [6.2, 9.5, 9.8], "t"), box([9.8, 8, 6.2], [10.5, 9.5, 9.8], "t")]
-                     + [box([x, 9.5, z], [x + 1, 11, z + 0.7], "t") for x in (5.5, 9.5) for z in (5.5, 9.8)]
-                     + [box([7.5, 9.5, 5.5], [8.5, 11.5, 6.2], "t")],
-    }
-    for name, elements in shapes.items():
-        hat = name.startswith("hat")
-        write(ASSETS / "models/item" / f"{name}.json", {
-            "textures": {"t": f"{ID}:item/{name}", "particle": f"{ID}:item/{name}"},
-            "elements": elements,
-            "display": {
-                "gui": {"rotation": [30, 225, 0], "translation": [0, -2.5 if hat else 0, 0], "scale": [1.6, 1.6, 1.6]},
-                "ground": {"translation": [0, 2, 0], "scale": [0.8, 0.8, 0.8]},
-                "thirdperson_righthand": {"translation": [0, 1, 0], "scale": [0.8, 0.8, 0.8]},
-                "firstperson_righthand": {"scale": [0.9, 0.9, 0.9]},
-            }})
-        item_definition(name)
 
 
 # ---------------------------------------------------------------- recipes
@@ -224,11 +195,6 @@ def recipes():
     shaped("cat_bell", [" S ", "GNG"], {"S": string, "G": "minecraft:gold_nugget", "N": "minecraft:gold_ingot"})
     shaped("yarn_ball", ["SS", "SD"], {"S": string, "D": "minecraft:pink_dye"}, 2)
     shaped("cat_diary", ["BF"], {"B": "minecraft:book", "F": "minecraft:cod"})
-    for colour in ("pink", "red", "blue"):
-        shaped(f"bow_{colour}", ["WSW"], {"W": f"minecraft:{colour}_wool", "S": string})
-    shaped("hat_straw", [" W ", "WWW"], {"W": "minecraft:wheat"})
-    shaped("hat_beanie", [" S ", "W W"], {"S": string, "W": wool})
-    shaped("hat_crown", ["G G", "GGG"], {"G": "minecraft:gold_nugget"})
 
 
 # ---------------------------------------------------------------- translations
@@ -246,12 +212,6 @@ NAMES = {
     "item.catpicnic.cat_bell": ("Cat Bell", "Rolnička"),
     "item.catpicnic.yarn_ball": ("Ball of Yarn", "Klubíčko vlny"),
     "item.catpicnic.cat_diary": ("Cat Diary", "Kočičí deníček"),
-    "item.catpicnic.bow_pink": ("Pink Bow", "Růžová mašle"),
-    "item.catpicnic.bow_red": ("Red Bow", "Červená mašle"),
-    "item.catpicnic.bow_blue": ("Blue Bow", "Modrá mašle"),
-    "item.catpicnic.hat_straw": ("Tiny Straw Hat", "Slamáček"),
-    "item.catpicnic.hat_beanie": ("Tiny Beanie", "Čepička s bambulí"),
-    "item.catpicnic.hat_crown": ("Tiny Crown", "Korunka"),
     "entity.catpicnic.seat": ("Seat", "Sedátko"),
     "entity.catpicnic.yarn_ball": ("Ball of Yarn", "Klubíčko vlny"),
     "message.catpicnic.bed_assigned": ("%s now sleeps here", "%s teď spí tady"),

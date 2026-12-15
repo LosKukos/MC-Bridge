@@ -21,16 +21,6 @@ public final class CatData {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, CatPicnic.ID);
 
-    /** Item ids of what the cat is wearing, empty when nothing. Synced to clients for rendering. */
-    public record Accessories(String bow, String hat) {
-        public static final Accessories NONE = new Accessories("", "");
-        static final Codec<Accessories> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.STRING.optionalFieldOf("bow", "").forGetter(Accessories::bow),
-                Codec.STRING.optionalFieldOf("hat", "").forGetter(Accessories::hat)).apply(i, Accessories::new));
-        static final StreamCodec<RegistryFriendlyByteBuf, Accessories> STREAM = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, Accessories::bow, ByteBufCodecs.STRING_UTF8, Accessories::hat, Accessories::new);
-    }
-
     public record Memory(Optional<GlobalPos> bed, Optional<GlobalPos> slept, int pets, int meals, int gifts, long fedAt, long giftAt) {
         public static final Memory NONE = new Memory(Optional.empty(), Optional.empty(), 0, 0, 0, -100000L, -100000L);
         static final Codec<Memory> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -48,9 +38,6 @@ public final class CatData {
         Memory fed(long now) { return new Memory(bed, slept, pets, meals + 1, gifts, now, giftAt); }
         Memory gifted(long now) { return new Memory(bed, slept, pets, meals, gifts + 1, fedAt, now); }
     }
-
-    public static final Supplier<AttachmentType<Accessories>> ACCESSORIES = ATTACHMENTS.register("accessories",
-            () -> AttachmentType.builder(() -> Accessories.NONE).serialize(Accessories.CODEC.fieldOf("value")).sync(Accessories.STREAM).build());
 
     public static final Supplier<AttachmentType<Memory>> MEMORY = ATTACHMENTS.register("memory",
             () -> AttachmentType.builder(() -> Memory.NONE).serialize(Memory.CODEC.fieldOf("value")).build());

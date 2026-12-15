@@ -155,40 +155,20 @@ public final class CatEvents {
         ((ServerPlayer) player).sendOverlayMessage(Component.translatable("message.catpicnic.bed_assigned", cat.getName()));
     }
 
-    /** Petting (sneak + empty hand) and dressing up. */
+    /** Petting (sneak + empty hand). */
     @SubscribeEvent
     static void interact(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getTarget() instanceof Cat cat) || !cat.isTame() || event.getHand() != InteractionHand.MAIN_HAND) return;
         Player player = event.getEntity();
         ItemStack stack = player.getMainHandItem();
-        Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        boolean ours = id.getNamespace().equals(CatPicnic.ID);
-        boolean bow = ours && CatPicnic.BOWS.contains(id.getPath());
-        boolean hat = ours && CatPicnic.HATS.contains(id.getPath());
-        CatData.Accessories worn = cat.getData(CatData.ACCESSORIES);
         // PatPat uses the same gesture, its pats are picked up by PatPatMixin instead
         boolean pet = stack.isEmpty() && player.isShiftKeyDown() && !ModList.get().isLoaded("patpat");
-        boolean undress = stack.is(Items.SHEARS) && !worn.equals(CatData.Accessories.NONE);
-        if (!pet && !bow && !hat && !undress) return;
+        if (!pet) return;
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (cat.level().isClientSide()) return;
-        if (pet) {
-            pet(cat);
-        } else if (undress) {
-            drop(cat, worn.bow());
-            drop(cat, worn.hat());
-            cat.setData(CatData.ACCESSORIES, CatData.Accessories.NONE);
-            cat.playSound(SoundEvents.SHEEP_SHEAR, 1.0F, 1.0F);
-        } else {
-            drop(cat, bow ? worn.bow() : worn.hat());
-            cat.setData(CatData.ACCESSORIES, bow
-                    ? new CatData.Accessories(id.getPath(), worn.hat())
-                    : new CatData.Accessories(worn.bow(), id.getPath()));
-            stack.consume(1, player);
-            hearts(cat, 2);
-        }
+        pet(cat);
         CatCalls.remember(cat);
     }
 
